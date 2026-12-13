@@ -86,7 +86,8 @@ h1 { font-size: clamp(40px, 5.4vw, 68px); line-height: 1.04; letter-spacing: -.0
 .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; margin-bottom: 48px; }
 .sec-head h2 { font-size: clamp(30px, 3.4vw, 42px); line-height: 1.1; letter-spacing: -.02em; display: flex; align-items: baseline; gap: 14px; }
 .sec-head .num { font: 500 13px var(--mono); color: var(--brand); }
-.sec-head p { color: var(--sec); max-width: 62ch; margin-top: 16px; font-size: 17px; }
+.sec-head p { color: var(--sec); max-width: 64ch; margin-top: 16px; font-size: 17px; }
+.sec-head p + p { margin-top: 10px; }
 .sec-head .aside { font-size: 12px; color: var(--dim); white-space: nowrap; }
 
 .signals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); border: var(--line) solid var(--border); }
@@ -117,7 +118,26 @@ h1 { font-size: clamp(40px, 5.4vw, 68px); line-height: 1.04; letter-spacing: -.0
 .tile .runs { display: block; font-size: 11px; color: var(--dim); text-transform: uppercase; margin-top: 2px; }
 .tile-desc { font-size: 15px; line-height: 22px; color: var(--sec); }
 
-/* Promises */
+/* What's your crew working on? */
+.shortcuts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.shortcut { display: flex; flex-direction: column; gap: 12px; padding: 22px 24px 24px; background: var(--panel); border: var(--line) solid var(--border); }
+.shortcut h3 { font-size: 20px; }
+.shortcut p { color: var(--sec); font-size: 15.5px; flex: 1; }
+.app-chips { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.app-chips button { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; font: 500 13.5px Inter, sans-serif; color: var(--sec); background: var(--raised); border: var(--line) solid var(--border); cursor: pointer; }
+.app-chips button:hover { border-color: var(--hover-border); color: var(--text); }
+.app-chips img { width: 28px; height: 28px; border-radius: 6px; }
+
+/* How it works */
+.how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border: var(--line) solid var(--border); }
+.how li { padding: 22px 20px 24px; background: var(--panel); display: flex; flex-direction: column; gap: 10px; }
+.how li + li { border-left: var(--line) solid var(--border); }
+.how .mono { font-size: 11px; color: var(--brand); }
+.how h3 { font-size: 17px; line-height: 1.3; }
+.how p { color: var(--sec); font-size: 15px; }
+.sig-note { margin-top: 16px; font-weight: 500; }
+
+/* Reliability */
 .promises { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .promise { display: flex; flex-direction: column; gap: 14px; padding: 24px; background: var(--panel); border: var(--line) solid var(--border); }
 .promise .mono { font-size: 11px; color: var(--dim); }
@@ -144,6 +164,8 @@ dialog[open] { animation: rise .16s ease-out; }
 .dlg-body { display: grid; grid-template-columns: 1fr 300px; gap: 24px; padding: 24px 28px 28px; overflow-y: auto; }
 .dlg h3.mono { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 14px; }
 .dlg-main { display: flex; flex-direction: column; gap: 24px; }
+.story h3 { font-size: 21px; line-height: 1.3; letter-spacing: -.01em; }
+.story p { margin-top: 10px; font-size: 15.5px; line-height: 1.6; color: var(--sec); }
 /* Bullets sit on the first line of their text. */
 .dots { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .dots li { position: relative; padding-left: 20px; font-size: 15px; line-height: 22px; color: var(--sec); }
@@ -172,6 +194,10 @@ dialog[open] { animation: rise .16s ease-out; }
   .signals { grid-template-columns: repeat(3, 1fr); }
   .signals li:nth-child(4) { border-left: 0; }
   .signals li:nth-child(n+4) { border-top: var(--line) solid var(--border); }
+  .shortcuts { grid-template-columns: 1fr; }
+  .how { grid-template-columns: 1fr 1fr; }
+  .how li:nth-child(3) { border-left: 0; }
+  .how li:nth-child(n+3) { border-top: var(--line) solid var(--border); }
 }
 @media (max-width: 760px) {
   body > .top, main, body > footer { padding-left: 20px; padding-right: 20px; }
@@ -192,7 +218,8 @@ dialog[open] { animation: rise .16s ease-out; }
   .group-head { flex-wrap: wrap; row-gap: 4px; }
   .group-head p { flex-basis: 100%; order: 9; }
   .tiles { grid-template-columns: 1fr; }
-  .promises { grid-template-columns: 1fr; }
+  .promises, .shortcuts, .how { grid-template-columns: 1fr; }
+  .how li + li { border-left: 0; border-top: var(--line) solid var(--border); }
   body > footer { flex-wrap: wrap; }
   body > footer .mono { margin-left: 0; flex-basis: 100%; }
   /* The details window fills the phone screen. */
