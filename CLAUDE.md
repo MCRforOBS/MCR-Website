@@ -11,8 +11,8 @@ Suite-wide decisions live in the MCR-Manager repo (`docs/DESIGN.md`, §13.1
   a time** and wait for the result before the next.
 
 ## Rules
-- Plain static files (HTML, CSS, images, fonts); no build step. Cloudflare
-  Pages serves the repository root as it is.
+- Plain static files (HTML, CSS, images, fonts) in `public/`; no build step.
+  Cloudflare Workers serves that folder as it is (`wrangler.jsonc`).
 - Look follows the MCR component system (MCR-Manager `brand/`, tokens in
   `src/app.css`): Inter, square corners with the one bevelled corner,
   MCR red for the brand, tally red only for on-air.
@@ -29,5 +29,5 @@ Suite-wide decisions live in the MCR-Manager repo (`docs/DESIGN.md`, §13.1
 - Merge pull requests with a merge commit (not squash).
 
 ## Checks
-- Open `index.html` in a browser at desktop and phone widths; no console
+- Open `public/index.html` in a browser at desktop and phone widths; no console
   errors, no missing files.
