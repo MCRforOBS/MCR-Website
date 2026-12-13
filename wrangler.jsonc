@@ -1,6 +1,8 @@
 // Cloudflare Workers serves the files in public/ as they are (no build step).
+// "previews" lets branch builds (dev, pull requests) get a preview address.
 {
   "name": "mcr-website",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public" },
+  "previews": {}
 }
