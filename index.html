@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCR | Master Control Room Suite</title>
+<meta name="description" content="A control room built around OBS: rundown, graphics, routing, replays, stats and crew talkback, all coordinated by one hub.">
+<meta name="theme-color" content="#10151b">
+<link rel="icon" href="img/mcr-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a href="/" class="brand"><img src="img/mcr-wordmark.svg" alt="MCR" width="120" height="50"></a>
+  <p class="state"><i aria-hidden="true"></i>In development</p>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>The control room,<br>built around OBS.</h1>
+    <p class="lede">Master Control Room Suite turns one OBS computer, or a whole studio of them, into a coordinated control room: the rundown, broadcast graphics, audio and video routing, replays, live stats and crew talkback. Every app answers to one hub, so the show keeps going when any one of them closes.</p>
+    <p class="when">Beta testing comes next. Windows first, macOS on the way.</p>
+  </section>
+
+  <section class="hub" aria-labelledby="hub-h">
+    <h2 id="hub-h">One hub. Every seat.</h2>
+    <p class="sub">MCR | Core sits in the middle. It checks who may do what, keeps everyone's screens in step and carries out each cue in OBS. MCR | Manager installs and updates the rest.</p>
+    <div class="map">
+      <svg viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="50" y1="31.25" x2="89.00" y2="31.25" style="--i:0"/>
+          <line x1="50" y1="31.25" x2="83.77" y2="44.00" style="--i:1"/>
+          <line x1="50" y1="31.25" x2="16.23" y2="44.00" style="--i:2"/>
+          <line x1="50" y1="31.25" x2="11.00" y2="31.25" style="--i:3"/>
+          <line x1="50" y1="31.25" x2="16.23" y2="18.50" style="--i:4"/>
+          <line x1="50" y1="31.25" x2="30.50" y2="9.17" style="--i:5"/>
+          <line x1="50" y1="31.25" x2="50.00" y2="5.75" style="--i:6"/>
+          <line x1="50" y1="31.25" x2="69.50" y2="9.17" style="--i:7"/>
+          <line x1="50" y1="31.25" x2="83.77" y2="18.50" style="--i:8"/>
+          <line class="obs" x1="50" y1="31.25" x2="50" y2="56.75" style="--i:9"/>
+      </svg>
+      <ul>
+          <li class="node" style="left:89.00%;top:50.00%;--i:0"><b>MCR | Omni</b><span>Patch bay for every camera, mic and output</span></li>
+          <li class="node" style="left:83.77%;top:70.40%;--i:1"><b>MCR | Data</b><span>Results and spreadsheets, live in graphics</span></li>
+          <li class="node" style="left:16.23%;top:70.40%;--i:2"><b>MCR | Stats</b><span>Scorekeeping for six sports and counting</span></li>
+          <li class="node" style="left:11.00%;top:50.00%;--i:3"><b>MCR | Show Control</b><span>The rundown: cues, timing and TAKE</span></li>
+          <li class="node" style="left:16.23%;top:29.60%;--i:4"><b>MCR | GAS + GAS Live</b><span>Design graphics, then play them on air</span></li>
+          <li class="node" style="left:30.50%;top:14.67%;--i:5"><b>MCR | Replay Studio</b><span>Instant replays and slow motion</span></li>
+          <li class="node" style="left:50.00%;top:9.20%;--i:6"><b>MCR | Comms</b><span>Talkback and chat for the crew</span></li>
+          <li class="node" style="left:69.50%;top:14.67%;--i:7"><b>MCR | Deckhand</b><span>Presentations in step on every computer</span></li>
+          <li class="node" style="left:83.77%;top:29.60%;--i:8"><b>MCR | Downstage</b><span>Stage displays for speakers and managers</span></li>
+          <li class="node core" style="left:50%;top:50%"><b>MCR | Core</b><span>The hub</span></li>
+          <li class="node obs" style="left:50%;top:90.80%"><b>OBS Studio</b><span>Program</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="live" aria-labelledby="live-h">
+    <h2 id="live-h">Made for live.</h2>
+    <dl>
+      <div><dt>The show doesn’t stop.</dt><dd>Core, OBS and each app run on their own. Close an app, or lose one, and what’s on air stays on air.</dd></div>
+      <div><dt>One operator or forty.</dt><dd>Start solo from a dock inside OBS. Add crew seats, roles and permissions as the crew grows.</dd></div>
+      <div><dt>Your network, not the cloud.</dt><dd>Everything runs on the studio network with no internet needed during a show. Updates wait until nothing is live.</dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <img src="img/mcr-mark.svg" alt="" width="28" height="26">
+  <p>MCR | Master Control Room Suite. OBS Studio is a separate project; MCR is not affiliated with it.</p>
+  <p>© 2026</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg fill="#ffffff" viewBox="200 470 1500 1410" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:affinity="https://www.affinity.studio/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g id="MCR_MARK" transform="matrix(0.297894,0.228708,-0.228708,0.297894,1097.086803,972.892562)">
+        <g transform="matrix(1,0,0,1,-2083.333333,-2083.333333)">
+            <g id="outer-left" transform="matrix(4.166667,0,0,4.166667,0,0)">
+                <path d="M299.766,286.885L426.23,214.286L426.23,544.496C426.23,608.899 395.785,653.396 339.578,685.012L58.548,848.946L58.548,701.405L240.047,596.019C279.859,572.6 299.766,552.693 299.766,512.881L299.766,286.885Z" style="fill-rule:nonzero;"/>
+            </g>
+            <g id="outer-upper-right" transform="matrix(4.166667,0,0,4.166667,0,0)">
+                <path d="M455.504,147.541L599.532,58.548L599.532,412.178C599.532,450.82 617.096,475.41 653.396,496.487L941.452,661.593L941.452,790.398L538.642,559.719C483.607,528.103 455.504,483.607 455.504,425.059L455.504,147.541Z" style="fill-rule:nonzero;"/>
+            </g>
+            <g id="outer-lower" transform="matrix(4.166667,0,0,4.166667,0,0)">
+                <path d="M151.054,836.066L423.888,677.986C485.948,642.857 528.103,626.464 581.967,641.686C619.438,648.712 646.37,663.934 680.328,683.841L852.459,783.372L852.459,941.452L590.164,790.398C556.206,770.492 529.274,771.663 496.487,790.398L284.543,918.033L151.054,836.066Z" style="fill-rule:nonzero;"/>
+            </g>
+            <g id="center" transform="matrix(4.166667,0,0,4.166667,0,0)">
+                <path d="M455.504,501.171C480.211,548.126 512.998,575.293 606.557,621.78C532.787,606.557 482.436,634.66 402.81,681.499C464.52,612.763 454.684,563.466 455.504,501.171Z" style="fill:#E01B2F;fill-rule:nonzero;"/>
+            </g>
+        </g>
+    </g>
+</svg>
