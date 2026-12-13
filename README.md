@@ -9,6 +9,15 @@ Cloudflare Workers straight from this repository: the files in `public/`, no bui
   needs, what it works with). `public/site.js` draws them.
 - `public/img/apps/`: app icons, the same ones Manager uses.
 
+## Beta sign-up
+`/beta/` collects beta sign-ups (name and email required, the rest
+optional) into a D1 database in the owner's Cloudflare account: `mcr-beta`
+for the live site, `mcr-beta-preview` for previews. On the live site it is
+switched off (`"BETA_SIGNUP": "off"` in `wrangler.jsonc`) and answers "not
+found"; previews have it on. To open it, change that to `"on"`. Sign-ups
+can be read in Cloudflare: Storage & databases, D1, the database, table
+`signups`.
+
 ## Adding screenshots
 Put the pictures in `public/img/screens/<app id>/` (for example
 `public/img/screens/omni/matrix.png`) and list each one in that app's `shots`
