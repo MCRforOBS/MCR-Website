@@ -137,6 +137,18 @@ h1 { font-size: clamp(40px, 5.4vw, 68px); line-height: 1.04; letter-spacing: -.0
 .how p { color: var(--sec); font-size: 15px; }
 .sig-note { margin-top: 16px; font-weight: 500; }
 
+/* A word from the founder */
+.founder { max-width: 760px; }
+.founder h2 { font-size: clamp(30px, 3.4vw, 42px); line-height: 1.1; letter-spacing: -.02em; display: flex; align-items: baseline; gap: 14px; }
+.founder .num { font: 500 13px var(--mono); color: var(--brand); }
+.letter { margin-top: 32px; padding-left: 24px; border-left: 3px solid var(--brand); }
+.letter p { font-size: 18px; line-height: 1.7; color: var(--sec); }
+.letter p + p { margin-top: 18px; }
+.sig { margin-top: 32px; padding-left: 27px; display: flex; flex-direction: column; gap: 2px; }
+.sig b { font-size: 17px; font-weight: 600; }
+.sig span { color: var(--dim); font-size: 15px; }
+.sig .mono { font-size: 11px; margin-top: 6px; }
+
 /* Reliability */
 .promises { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .promise { display: flex; flex-direction: column; gap: 14px; padding: 24px; background: var(--panel); border: var(--line) solid var(--border); }
@@ -219,6 +231,9 @@ dialog[open] { animation: rise .16s ease-out; }
   .group-head p { flex-basis: 100%; order: 9; }
   .tiles { grid-template-columns: 1fr; }
   .promises, .shortcuts, .how { grid-template-columns: 1fr; }
+  .letter { padding-left: 16px; }
+  .letter p { font-size: 17px; }
+  .sig { padding-left: 19px; }
   .how li + li { border-left: 0; border-top: var(--line) solid var(--border); }
   body > footer { flex-wrap: wrap; }
   body > footer .mono { margin-left: 0; flex-basis: 100%; }
