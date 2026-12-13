@@ -1,0 +1,82 @@
+// MCR | Website: the beta sign-up. Everything else is static files in
+// public/, served by Cloudflare without reaching this code.
+//
+// While BETA_SIGNUP isn't "on", /beta/ and the sign-up address answer
+// "not found", so the page can't be seen on the live site. Sign-ups are
+// kept in the D1 database bound as DB; nothing is logged.
+
+const LIMITS = {
+  name: 100, email: 254, org: 150, kind: 60, role: 60, computer: 30,
+  crew: 30, gear: 400, plans: 2000, heard: 200,
+};
+
+const SCHEMA = `CREATE TABLE IF NOT EXISTS signups (
+  email TEXT PRIMARY KEY COLLATE NOCASE,
+  name TEXT NOT NULL,
+  org TEXT, kind TEXT, role TEXT, computer TEXT, crew TEXT, gear TEXT,
+  plans TEXT, heard TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+)`;
+
+let ready = false;
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (env.BETA_SIGNUP !== "on") return notFound();
+    if (url.pathname === "/api/beta") {
+      if (request.method !== "POST") return new Response("Use the form.", { status: 405, headers: { Allow: "POST" } });
+      return signUp(request, env, url);
+    }
+    if (url.pathname.startsWith("/api/")) return notFound();
+    return env.ASSETS.fetch(request);
+  },
+};
+
+function notFound() {
+  return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}
+
+function back(url, result) {
+  return Response.redirect(new URL(`/beta/?${result}`, url).toString(), 303);
+}
+
+async function signUp(request, env, url) {
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return back(url, "error=form");
+  }
+  // A field people can't see: anything in it came from a robot. Answer as
+  // if it worked and keep nothing.
+  if ((form.get("website") ?? "").toString().trim()) return back(url, "thanks");
+
+  const field = (k) => {
+    const v = form.getAll(k).map((x) => x.toString().trim()).filter(Boolean).join(", ");
+    return v.slice(0, LIMITS[k]);
+  };
+  const name = field("name");
+  const email = field("email").toLowerCase();
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return back(url, "error=missing");
+
+  const now = new Date().toISOString();
+  const optional = ["org", "kind", "role", "computer", "crew", "gear", "plans", "heard"].map((k) => field(k) || null);
+  try {
+    if (!ready) {
+      await env.DB.exec(SCHEMA.replace(/\n/g, " "));
+      ready = true;
+    }
+    // Signing up again with the same email updates the answers.
+    await env.DB.prepare(
+      `INSERT INTO signups (email, name, org, kind, role, computer, crew, gear, plans, heard, created_at, updated_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11)
+       ON CONFLICT(email) DO UPDATE SET name = ?2, org = ?3, kind = ?4, role = ?5, computer = ?6,
+         crew = ?7, gear = ?8, plans = ?9, heard = ?10, updated_at = ?11`,
+    ).bind(email, name, ...optional, now).run();
+  } catch {
+    return back(url, "error=save");
+  }
+  return back(url, "thanks");
+}
