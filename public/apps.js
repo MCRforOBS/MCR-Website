@@ -3,20 +3,20 @@
 // itself from this list.
 //
 // Screenshots: put the pictures in img/screens/<id>/ and list them in that
-// app's `shots`, e.g. { src: "img/screens/omni/matrix.png", alt: "Omni's matrix view" }.
+// app’s `shots`, e.g. { src: "img/screens/omni/matrix.png", alt: "Omni’s matrix view" }.
 // The window shows a Screenshots strip only when an app has some.
 //
 // Guides: list them in `guides` as { title, href } once Help pages exist
 // (MCR-Manager docs/DESIGN.md §13.1 "MCR domain"). Until then the window
-// keeps a placeholder, like Manager's own module page.
+// keeps a placeholder, like Manager’s own module page.
 
 export const GROUPS = [
-  { id: "hub", name: "Hub", line: "Everything connects here." },
-  { id: "show", name: "Show", line: "Run the show and keep the room in step." },
-  { id: "graphics", name: "Graphics", line: "Design it, then put it on air." },
-  { id: "av", name: "Video & audio", line: "Every camera, mic and guest." },
-  { id: "crew", name: "Crew", line: "The people behind the show." },
-  { id: "surfaces", name: "Control surfaces", line: "Buttons you can press." },
+  { id: "show", name: "Show production", line: "Plan the show, manage the stage and keep track of the action." },
+  { id: "graphics", name: "Graphics", line: "Everything from a simple name graphic to a live election results board." },
+  { id: "av", name: "Video & audio", line: "Decide where every camera, microphone and video feed goes." },
+  { id: "crew", name: "Crew", line: "Give everyone a place to work and a way to communicate." },
+  { id: "surfaces", name: "Control surfaces", line: "Prefer a physical button?" },
+  { id: "hub", name: "System & installation", line: "The software that connects your control room." },
 ];
 
 const CORE = "MCR | Core, here or at the studio.";
@@ -26,8 +26,10 @@ export const APPS = [
   {
     id: "core", group: "hub", name: "Core", runs: "Service",
     kind: "Background service",
-    tile: "The hub. Checks who can do what, keeps every screen in step and carries out each cue in OBS.",
-    line: "The heart of MCR. Runs in the background and connects OBS, the apps and everyone's computers.",
+    tile: "Connects your MCR apps to OBS, manages crew permissions and keeps everyone up to date on what’s happening in the show.",
+    lead: "Every app asks Core before it acts.",
+    story: "Core runs in the background on the show computer. When the replay operator rolls a clip or the graphics operator takes a lower third, the request goes through Core. It checks that person’s role, carries out the cue in OBS and tells every other workstation what changed. If Manager or any app closes, Core keeps going.",
+    line: "The heart of MCR. Runs in the background and connects OBS, the apps and everyone’s computers.",
     does: [
       "Checks every request: who someone is, and what their role lets them do.",
       "Carries out cues in OBS and tells every app what is happening.",
@@ -40,8 +42,10 @@ export const APPS = [
   {
     id: "manager", group: "hub", name: "Manager", runs: "App",
     kind: "App",
-    tile: "Installs and updates every MCR app, and never updates while a show is live.",
-    line: "Installs, updates and removes every MCR app, and keeps your team's accounts.",
+    tile: "Install apps, manage accounts and keep MCR up to date. Software updates stay on hold while you’re live.",
+    lead: "Updates wait until the show is over.",
+    story: "Manager installs the MCR apps you choose and keeps them current on the update channel you pick. It holds every update while Core is active or a show is live. It also keeps your team’s accounts and backs up your settings automatically.",
+    line: "Installs, updates and removes every MCR app, and keeps your team’s accounts.",
     does: [
       "Installs, updates and removes every MCR app on this computer.",
       "Four update channels: Dev, Beta, Standard and LTS.",
@@ -54,7 +58,9 @@ export const APPS = [
   {
     id: "link", group: "hub", name: "Link", runs: "App + service",
     kind: "App and background service",
-    tile: "Hands out addresses on a small switch so your computers find each other, no router needed.",
+    tile: "Set up a dedicated production network with an Ethernet switch and your computers. No separate router required.",
+    lead: "Bring a switch, not a router.",
+    story: "Plug your production computers into a small Ethernet switch and Link hands out the addresses, so they find each other without a router or the venue’s network. Core can then reach every workstation on that switch.",
     line: "A studio network in a box: plug your computers into a small switch and they find each other.",
     does: [
       "Hands out addresses on a small studio switch, so no router is needed.",
@@ -66,7 +72,9 @@ export const APPS = [
   {
     id: "showcontrol", group: "show", name: "Show Control", runs: "App + service",
     kind: "App and background service",
-    tile: "Your rundown: cues, timing and TAKE, from the booth or a phone.",
+    tile: "Build your rundown, track your timing and execute cues from the control room or your phone.",
+    lead: "The rundown everyone works from.",
+    story: "Build the rundown with segments, timing and cues, then fire them with TAKE NEXT from the booth or from a phone on the studio network. A cue isn’t marked done until Core confirms it happened. If that confirmation gets lost, the cue shows as unknown instead of pretending it worked.",
     line: "Your rundown: the list of what happens next, with TAKE NEXT and show timing.",
     does: [
       "Your rundown with cues, timing and TAKE NEXT.",
@@ -80,7 +88,9 @@ export const APPS = [
   {
     id: "deckhand", group: "show", name: "Deckhand", runs: "App",
     kind: "App",
-    tile: "Keeps PowerPoint in step on every presentation computer, with a backup ready.",
+    tile: "Run PowerPoint across multiple computers, keeping your primary and backup presentations on the same slide.",
+    lead: "Your backup presentation should already be on the right slide.",
+    story: "Anyone who’s run redundant PowerPoint computers knows how quickly they drift apart. A missed click or a presenter jumping ahead can leave the backup several slides behind. Deckhand controls PowerPoint directly and keeps your presentation computers in step, so if you need to switch to the backup, it’s already where you left off.",
     line: "Presentation control: drives PowerPoint itself and keeps every presentation computer in step.",
     does: [
       "Drives PowerPoint itself, so there is nothing to import.",
@@ -94,7 +104,9 @@ export const APPS = [
   {
     id: "downstage", group: "show", name: "Downstage", runs: "App",
     kind: "App",
-    tile: "Stage displays with slides, notes, timers and messages for speakers and stage managers.",
+    tile: "Give presenters their own confidence monitors with slides, speaker notes, countdowns and messages from the control room.",
+    lead: "The presenter sees what they need. The audience doesn’t.",
+    story: "Downstage puts the current slide, speaker notes, countdowns and messages from the control room on a confidence monitor. Send \u201cWrap up\u201d to the stage without walking out there. Notes never appear on an audience screen, and if Downstage loses Core, it says so instead of showing a timer that has stopped.",
     line: "Stage displays for the speaker and the stage manager.",
     does: [
       "Speaker and stage manager layouts: slide, notes, timers and messages.",
@@ -108,7 +120,9 @@ export const APPS = [
   {
     id: "stats", group: "show", name: "Stats", runs: "App",
     kind: "App",
-    tile: "Scorekeeping for basketball, baseball, football, volleyball, hockey and soccer, live into graphics.",
+    tile: "Keep score, track individual players and record every play. Feed the results directly into your broadcast graphics.",
+    lead: "One scorebook, and everyone works from it.",
+    story: "The scorekeeper logs each play and Core confirms it, so graphics, replay and the rundown all use the same score. A correction becomes a new version of the play instead of erasing it, and a venue scoreboard feed is shown next to your book rather than trusted blindly.",
     line: "Scorekeeping: the clock, score, plays and players, in one confirmed record.",
     does: [
       "Basketball, baseball and softball, football, volleyball, hockey and soccer.",
@@ -122,7 +136,9 @@ export const APPS = [
   {
     id: "gas", group: "graphics", name: "GAS", runs: "App",
     kind: "App",
-    tile: "Design broadcast graphics: lower thirds, scorebugs and full screens, animated by time.",
+    tile: "Design and animate lower thirds, scorebugs, full-screen graphics and complete graphics packages for your productions.",
+    lead: "Design the package once.",
+    story: "GAS (Graphics Animation Studio) is where you build lower thirds, scorebugs and full-screen graphics on a shared theme. Animation is timed in milliseconds rather than frames, and you publish when a graphic is ready. Saving a draft never changes a graphic that’s on air.",
     line: "Graphics Animation Studio: design your lower thirds, scoreboards and titles.",
     does: [
       "Lower thirds, scorebugs, full screens and themes.",
@@ -136,7 +152,9 @@ export const APPS = [
   {
     id: "gaslive", group: "graphics", name: "GAS Live", runs: "App + service + OBS",
     kind: "App, background service and OBS source",
-    tile: "Prepare, take and clear graphics on air, with live data and stats.",
+    tile: "Preview your graphics, update text and live data, then take them to air when the director calls for them.",
+    lead: "Graphics go to air when the director calls for them.",
+    story: "Prepare a graphic, update its text or live data, then take it to air and clear it when you’re done. Each graphic runs on its own. Closing the GAS Live app never takes anything off air, because the graphics keep playing in OBS.",
     line: "Plays the graphics you designed on air.",
     does: [
       "PREPARE, TAKE and CLEAR, each graphic on its own.",
@@ -150,7 +168,9 @@ export const APPS = [
   {
     id: "data", group: "graphics", name: "Data", runs: "App + service",
     kind: "App and background service",
-    tile: "Brings spreadsheets and results feeds into graphics, held steady while on air.",
+    tile: "Connect spreadsheets, weather reports, election results and other live data sources to your graphics. You decide when updates go to air.",
+    lead: "New results go to air when you say so.",
+    story: "Connect spreadsheets, weather, calendars and results feeds to your graphics. While a graphic is on air, its numbers hold steady. When new results arrive, you choose when to take them.",
     line: "Live data for graphics: election results, weather, calendars, spreadsheets.",
     does: [
       "Spreadsheets, results feeds, weather and calendars, ready for graphics.",
@@ -163,11 +183,13 @@ export const APPS = [
   {
     id: "sourcewidgets", group: "graphics", name: "Source Widgets", runs: "OBS plugin",
     kind: "OBS plugin",
-    tile: "Clocks, countdowns and timers that live inside OBS as sources.",
+    tile: "Add clocks, countdowns and show timers directly to your OBS scenes and multiviews.",
+    lead: "Clocks and countdowns, right in OBS.",
+    story: "Add a clock, countdown or show timer to your scenes and multiview as an ordinary OBS source. A countdown can follow the rundown’s timing from Core, and OBS draws the text itself, so it matches the rest of your scene.",
     line: "Extra OBS sources, such as clocks for your multiview.",
     does: [
       "Clocks, countdowns and timers as OBS sources.",
-      "A countdown can follow the show's timing from Core.",
+      "A countdown can follow the show’s timing from Core.",
       "Text is drawn by OBS itself, so it matches your other text.",
     ],
     needs: ["OBS Studio. Close OBS while it installs or updates."],
@@ -176,7 +198,9 @@ export const APPS = [
   {
     id: "omni", group: "av", name: "Omni", runs: "App + service + OBS",
     kind: "App, background service and OBS plugin",
-    tile: "The patch bay: cameras, mics and outputs, routed and recorded in one place.",
+    tile: "Route cameras and microphones, record individual feeds and send video to OBS, replay, remote guests and other destinations.",
+    lead: "Where does this camera need to go?",
+    story: "Camera 3 needs to be available in OBS, recorded separately, sent to replay and shown on a monitor backstage. Omni lets you manage those destinations from a single video and audio patch bay. Bring a source in once, then route it wherever your production needs it. Work with familiar channel strips, view the whole routing matrix, or follow individual connections in a node view.",
     line: "The patch bay: routes every camera, microphone and output.",
     does: [
       "Every camera, mic and screen comes in once and goes wherever it is needed: Program, recordings, Replay and remote guests.",
@@ -191,7 +215,9 @@ export const APPS = [
   {
     id: "replay", group: "av", name: "Replay Studio", runs: "App + service",
     kind: "App and background service",
-    tile: "Instant replays and slow motion from any feed Omni sends it.",
+    tile: "Capture multiple camera angles, mark the moments worth seeing again and roll them back in slow motion.",
+    lead: "Mark it now. Roll it at the whistle.",
+    story: "Replay Studio keeps recording the camera feeds Omni sends it. Mark the play as it happens, then roll it back slowed down when the director calls for it. Replay plays out as an Omni channel, so the director still decides in OBS when it goes to air.",
     line: "Records your cameras so you can play moments back in slow motion.",
     does: [
       "Keeps recording the feeds Omni sends it.",
@@ -205,7 +231,9 @@ export const APPS = [
   {
     id: "guestspot", group: "av", name: "GuestSpot", runs: "Service + web page",
     kind: "Background service and a web page for guests",
-    tile: "Invite remote guests with a browser link. They arrive as an Omni input.",
+    tile: "Bring remote guests into your production with a browser link. Each guest gets their own video input and hears the show without hearing themselves.",
+    lead: "Send a link, get a guest.",
+    story: "Your guest opens a link in their web browser and arrives as an Omni input with their own picture and sound. They hear the show without hearing themselves, agree before anything is recorded, and their recording survives a dropped connection.",
     line: "Remote guests from a browser link, straight into your show.",
     does: [
       "Send a link; guests join from a web browser.",
@@ -219,7 +247,9 @@ export const APPS = [
   {
     id: "comms", group: "crew", name: "Comms", runs: "App + service",
     kind: "App and background service",
-    tile: "Talkback lines and chat for the crew. Crew voices never reach the air.",
+    tile: "Talk to your camera operators, coordinate with the director or set up private intercom channels for individual departments.",
+    lead: "Call the replay without shouting across the room.",
+    story: "Comms gives your crew talkback lines and chat. Owners and Admins decide who can listen and talk on each line, everyone can see who’s listening, and crew voices never reach the air.",
     line: "Talkback for your crew: headsets and chat, kept off air.",
     does: [
       "Talkback lines with hold-to-talk, plus chat.",
@@ -233,7 +263,9 @@ export const APPS = [
   {
     id: "directory", group: "crew", name: "Directory", runs: "App",
     kind: "App",
-    tile: "People and headshots, ready for lower thirds and the rundown.",
+    tile: "Store names, titles, organizations and headshots in one place, ready to use in your rundown and lower thirds.",
+    lead: "Type the name once.",
+    story: "Keep names, titles, organizations and headshots in one place. GAS Live and the rundown pick them up from there, so the spelling on the lower third matches the spelling in the run sheet.",
     line: "Everyone in your shows, with names, titles and headshots.",
     does: [
       "People with names, titles, organizations and headshots.",
@@ -245,7 +277,9 @@ export const APPS = [
   {
     id: "dashboard", group: "crew", name: "Dashboard", runs: "App",
     kind: "App",
-    tile: "Build your own control panel from the pieces you use most.",
+    tile: "Build a custom workspace with the controls and information you need during a show. Arrange it once and lock it in place.",
+    lead: "Your controls, arranged your way.",
+    story: "Pick the panels you use most, arrange them on one screen and lock the layout for the show. Pop a panel out onto another monitor when you need more room.",
     line: "Your own control panel, built from the pieces you use most.",
     does: [
       "Arrange the panels you use most on one screen.",
@@ -258,7 +292,9 @@ export const APPS = [
     id: "streamdeck", group: "surfaces", name: "Stream Deck", runs: "Plugin",
     icon: "surfaces",
     kind: "Plugin for the Elgato Stream Deck app",
-    tile: "Cue the show from an Elgato Stream Deck. Big moves need a second press.",
+    tile: "Control MCR from your Elgato Stream Deck, with live button feedback and confirmation for critical actions.",
+    lead: "Press a key, see it happen.",
+    story: "Each key shows live state from Core, so you can see what’s on air before you press. Starting or stopping the stream or recording takes a second press, and turning a dial never changes the show.",
     line: "Run the show from an Elgato Stream Deck.",
     does: [
       "Cue the show from Stream Deck keys.",
@@ -273,7 +309,9 @@ export const APPS = [
     id: "companion", group: "surfaces", name: "Core for Companion", runs: "Module",
     icon: "surfaces",
     kind: "Module for Bitfocus Companion",
-    tile: "Run MCR cues from Bitfocus Companion buttons and surfaces.",
+    tile: "Add MCR actions and live feedback to your existing Bitfocus Companion configuration.",
+    lead: "Your Companion buttons, now with MCR.",
+    story: "Add MCR actions and live feedback to the Companion setup you already run, with ready-made presets. Starting or stopping the stream or recording takes a second press.",
     line: "Run the show from button panels through Bitfocus Companion.",
     does: [
       "MCR actions and live feedback for Companion buttons.",

@@ -1,5 +1,8 @@
 // Draws the app tiles from apps.js and runs the details window.
-import { APPS, GROUPS } from "./apps.js";
+import { APPS as ALL, GROUPS } from "./apps.js";
+
+// In page order: by group, as the tiles appear (previous/next follow it).
+const APPS = GROUPS.flatMap((g) => ALL.filter((a) => a.group === g.id));
 
 const $ = (id) => document.getElementById(id);
 const byId = Object.fromEntries(APPS.map((a) => [a.id, a]));
@@ -52,6 +55,13 @@ for (const g of [{ id: "all", name: "All" }, ...GROUPS]) {
   chips.append(c);
 }
 
+// "What's your crew working on?": each app named opens its details.
+for (const b of document.querySelectorAll("[data-app]")) {
+  const a = byId[b.dataset.app];
+  b.prepend(el("img", { src: icon(a), alt: "", width: 28, height: 28 }));
+  b.addEventListener("click", () => open(a.id));
+}
+
 // Details window.
 const dlg = $("app");
 let current = 0;
@@ -62,7 +72,9 @@ function fill(i) {
   $("app-icon").src = icon(a);
   $("app-group").textContent = GROUPS.find((g) => g.id === a.group).name.toUpperCase();
   $("app-name").textContent = `MCR | ${a.name}`;
-  $("app-line").textContent = a.line;
+  $("app-line").textContent = a.tile;
+  $("app-lead").textContent = a.lead;
+  $("app-story").textContent = a.story;
   $("app-does").replaceChildren(...a.does.map((d) => el("li", {}, d)));
   $("app-kind").textContent = a.kind;
   $("app-platforms").textContent = a.platforms;
@@ -80,10 +92,10 @@ function fill(i) {
     ...a.shots.map((s) => el("a", { href: s.src, target: "_blank", rel: "noopener" },
       el("img", { src: s.src, alt: s.alt ?? "", loading: "lazy" }))),
   );
+  // Guides and tips show once an app has some (none yet).
+  $("app-guides-wrap").hidden = !a.guides.length;
   $("app-guides").replaceChildren(
-    a.guides.length
-      ? el("ul", { className: "plain" }, ...a.guides.map((g) => el("li", {}, el("a", { href: g.href }, g.title))))
-      : el("p", { className: "muted" }, `Guides and tips for ${a.name} will appear here.`),
+    ...a.guides.map((g) => el("li", {}, el("a", { href: g.href }, g.title))),
   );
   const prev = APPS[(current - 1 + APPS.length) % APPS.length];
   const next = APPS[(current + 1) % APPS.length];
