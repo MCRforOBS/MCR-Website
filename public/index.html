@@ -4,70 +4,174 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MCR | Master Control Room Suite</title>
-<meta name="description" content="A control room built around OBS: rundown, graphics, routing, replays, stats and crew talkback, all coordinated by one hub.">
+<meta name="description" content="Your control room for OBS Studio: rundown, graphics, routing, replays, stats and crew talkback, all connected through one hub.">
 <meta name="theme-color" content="#10151b">
 <link rel="icon" href="img/mcr-mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script type="module" src="site.js"></script>
 </head>
 <body>
 <header class="top">
-  <a href="/" class="brand"><img src="img/mcr-wordmark.svg" alt="MCR" width="120" height="50"></a>
-  <p class="state"><i aria-hidden="true"></i>In development</p>
+  <a href="/" class="brand"><img src="img/mcr-wordmark.svg" alt="MCR" width="104" height="43"></a>
+  <!-- Help and support gets a link here once those pages exist
+       (MCR-Manager docs/DESIGN.md §13.1 "MCR domain"). -->
+  <nav aria-label="Sections">
+    <a href="#apps">Apps</a>
+    <a href="#signals">Status</a>
+    <a href="#live">Promises</a>
+  </nav>
+  <span class="badge idle">In development</span>
 </header>
 
 <main>
   <section class="hero">
-    <h1>The control room,<br>built around OBS.</h1>
-    <p class="lede">Master Control Room Suite turns one OBS computer, or a whole studio of them, into a coordinated control room: the rundown, broadcast graphics, audio and video routing, replays, live stats and crew talkback. Every app answers to one hub, so the show keeps going when any one of them closes.</p>
-    <p class="when">Beta testing comes next. Windows first, macOS on the way.</p>
-  </section>
-
-  <section class="hub" aria-labelledby="hub-h">
-    <h2 id="hub-h">One hub. Every seat.</h2>
-    <p class="sub">MCR | Core sits in the middle. It checks who may do what, keeps everyone's screens in step and carries out each cue in OBS. MCR | Manager installs and updates the rest.</p>
-    <div class="map">
-      <svg viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true">
-          <line x1="50" y1="31.25" x2="89.00" y2="31.25" style="--i:0"/>
-          <line x1="50" y1="31.25" x2="83.77" y2="44.00" style="--i:1"/>
-          <line x1="50" y1="31.25" x2="16.23" y2="44.00" style="--i:2"/>
-          <line x1="50" y1="31.25" x2="11.00" y2="31.25" style="--i:3"/>
-          <line x1="50" y1="31.25" x2="16.23" y2="18.50" style="--i:4"/>
-          <line x1="50" y1="31.25" x2="30.50" y2="9.17" style="--i:5"/>
-          <line x1="50" y1="31.25" x2="50.00" y2="5.75" style="--i:6"/>
-          <line x1="50" y1="31.25" x2="69.50" y2="9.17" style="--i:7"/>
-          <line x1="50" y1="31.25" x2="83.77" y2="18.50" style="--i:8"/>
-          <line class="obs" x1="50" y1="31.25" x2="50" y2="56.75" style="--i:9"/>
-      </svg>
-      <ul>
-          <li class="node" style="left:89.00%;top:50.00%;--i:0"><b>MCR | Omni</b><span>Patch bay for every camera, mic and output</span></li>
-          <li class="node" style="left:83.77%;top:70.40%;--i:1"><b>MCR | Data</b><span>Results and spreadsheets, live in graphics</span></li>
-          <li class="node" style="left:16.23%;top:70.40%;--i:2"><b>MCR | Stats</b><span>Scorekeeping for six sports and counting</span></li>
-          <li class="node" style="left:11.00%;top:50.00%;--i:3"><b>MCR | Show Control</b><span>The rundown: cues, timing and TAKE</span></li>
-          <li class="node" style="left:16.23%;top:29.60%;--i:4"><b>MCR | GAS + GAS Live</b><span>Design graphics, then play them on air</span></li>
-          <li class="node" style="left:30.50%;top:14.67%;--i:5"><b>MCR | Replay Studio</b><span>Instant replays and slow motion</span></li>
-          <li class="node" style="left:50.00%;top:9.20%;--i:6"><b>MCR | Comms</b><span>Talkback and chat for the crew</span></li>
-          <li class="node" style="left:69.50%;top:14.67%;--i:7"><b>MCR | Deckhand</b><span>Presentations in step on every computer</span></li>
-          <li class="node" style="left:83.77%;top:29.60%;--i:8"><b>MCR | Downstage</b><span>Stage displays for speakers and managers</span></li>
-          <li class="node core" style="left:50%;top:50%"><b>MCR | Core</b><span>The hub</span></li>
-          <li class="node obs" style="left:50%;top:90.80%"><b>OBS Studio</b><span>Program</span></li>
-      </ul>
+    <div class="hero-copy">
+      <p class="kicker">MCR | Master Control Room Suite</p>
+      <h1>Your control room for OBS&nbsp;Studio</h1>
+      <p class="lede">MCR brings your rundown, graphics and replay together. Run the show yourself from a panel inside OBS. When you have a crew, give each person a role and choose what they can control.</p>
+      <p class="ctas">
+        <a class="btn primary" href="#apps">Explore the apps</a>
+        <a class="btn" href="#signals">How status works</a>
+      </p>
+      <p class="note">In development. Beta testing is next. Windows first, then macOS.</p>
     </div>
+
+    <figure class="rundown bevel" role="img" aria-label="An example rundown in MCR: one item on air, the next in preview, and a TAKE NEXT button.">
+      <div class="rd-head"><b>MCR | Rundown</b><span class="mono">EVENING SHOW / 29.97</span></div>
+      <div class="rd-clock">
+        <div><span class="mono label">SHOW CLOCK</span><span class="mono time">19:00:02:12</span></div>
+        <span class="badge onair">ON AIR</span>
+      </div>
+      <ol class="rd-rows">
+        <li class="live"><span class="mono">001</span><span>Headlines</span><span class="mono">00:00:30:00</span><span class="badge onair">ON AIR</span></li>
+        <li><span class="mono">002</span><span>Anchor introduction</span><span class="mono">00:00:20:00</span><span class="badge preview">Preview</span></li>
+        <li><span class="mono">003</span><span>GFX / Market close</span><span class="mono">00:00:12:00</span><span class="badge ready">Ready</span></li>
+        <li><span class="mono">004</span><span>Remote guest: Dana Ruiz</span><span class="mono">00:04:00:00</span><span class="badge connected">Connected</span></li>
+        <li><span class="mono">005</span><span>Weather and sports</span><span class="mono">00:03:30:00</span><span class="badge idle">Next up</span></li>
+      </ol>
+      <div class="rd-transport">
+        <span class="btn primary">TAKE NEXT</span><span class="btn">Hold</span>
+        <span class="mono auto">AUTO IN 0:12</span>
+      </div>
+    </figure>
   </section>
 
-  <section class="live" aria-labelledby="live-h">
-    <h2 id="live-h">Made for live.</h2>
-    <dl>
-      <div><dt>The show doesn’t stop.</dt><dd>Core, OBS and each app run on their own. Close an app, or lose one, and what’s on air stays on air.</dd></div>
-      <div><dt>One operator or forty.</dt><dd>Start solo from a dock inside OBS. Add crew seats, roles and permissions as the crew grows.</dd></div>
-      <div><dt>Your network, not the cloud.</dt><dd>Everything runs on the studio network with no internet needed during a show. Updates wait until nothing is live.</dd></div>
-    </dl>
+  <section id="signals" class="section" aria-labelledby="signals-h">
+    <div class="sec-head">
+      <div>
+        <h2 id="signals-h"><span class="num">01</span>Red means ON AIR. Every time.</h2>
+        <p>Every app uses the same words, colors and lights. Preview shows what’s next. Program shows what’s live. Only ON AIR is red.</p>
+      </div>
+      <span class="mono aside">STATE / MEANING</span>
+    </div>
+    <ul class="signals">
+      <li><span class="badge connected">Connected</span><p>The link is up.</p></li>
+      <li><span class="badge ready">Ready</span><p>Checked and available. Still off air.</p></li>
+      <li><span class="badge preview">Preview</span><p>Cued next. Your audience can’t see it yet.</p></li>
+      <li><span class="badge onair">ON AIR</span><p>Your audience sees it now.</p></li>
+      <li><span class="badge warning">Warning</span><p>Needs attention, but you can fix it.</p></li>
+      <li><span class="badge failed">Failed</span><p>See why it stopped and how to recover.</p></li>
+    </ul>
+  </section>
+
+  <section id="apps" class="section" aria-labelledby="apps-h">
+    <div class="sec-head">
+      <div>
+        <h2 id="apps-h"><span class="num">02</span>Every app, sorted by job</h2>
+        <p>Each app does one job and connects to MCR | Core, which checks who can do what and carries out every cue. Install only what your show needs; Manager keeps the rest up to date.</p>
+      </div>
+      <span class="mono aside" id="apps-count">19 APPS / 6 GROUPS</span>
+    </div>
+    <div class="chips" role="toolbar" aria-label="Show a group"></div>
+    <div id="groups"></div>
+    <noscript><p class="muted">Turn on JavaScript to see the apps.</p></noscript>
+  </section>
+
+  <section id="live" class="section" aria-labelledby="live-h">
+    <div class="sec-head">
+      <div><h2 id="live-h"><span class="num">03</span>When the pressure’s on</h2></div>
+    </div>
+    <div class="promises">
+      <article class="promise bevel">
+        <span class="mono">RESILIENCE / INDEPENDENT APPS</span>
+        <h3>An app quits. Program holds.</h3>
+        <p>If MCR | Stats closes in the middle of a play, the game stays on air. Each app runs independently.</p>
+        <span class="badge ready">Program holds</span>
+      </article>
+      <article class="promise bevel">
+        <span class="mono">CONTROL / LOCAL NETWORK</span>
+        <h3>Internet down? Keep cueing.</h3>
+        <p>MCR runs over your studio network. You can control the show in OBS without an internet connection.</p>
+        <span class="badge connected">Local control</span>
+      </article>
+      <article class="promise bevel">
+        <span class="mono">UPDATES / LIVE SHOWS</span>
+        <h3>Match point. Updates can wait.</h3>
+        <p>MCR | Manager installs and updates your apps. It never runs an update while your show is live.</p>
+        <span class="badge warning">Updates on hold</span>
+      </article>
+    </div>
   </section>
 </main>
 
 <footer>
-  <img src="img/mcr-mark.svg" alt="" width="28" height="26">
-  <p>MCR | Master Control Room Suite. OBS Studio is a separate project; MCR is not affiliated with it.</p>
-  <p>© 2026</p>
+  <img src="img/mcr-mark.svg" alt="" width="26" height="24">
+  <p>MCR | Master Control Room Suite is not affiliated with OBS Studio.</p>
+  <p class="mono">MCRSUITE.APP / © 2026</p>
 </footer>
+
+<dialog id="app" aria-labelledby="app-name">
+  <div class="dlg">
+    <header class="dlg-head">
+      <img id="app-icon" src="" alt="" width="72" height="72">
+      <div>
+        <span class="mono" id="app-group"></span>
+        <h2 id="app-name"></h2>
+        <p id="app-line"></p>
+      </div>
+      <button class="btn close" type="button" data-close>Close <span aria-hidden="true">✕</span></button>
+    </header>
+    <div class="dlg-body">
+      <div class="dlg-main">
+        <section>
+          <h3 class="mono">What it does</h3>
+          <ul class="dots" id="app-does"></ul>
+        </section>
+        <div id="app-shots-wrap" hidden>
+          <h3 class="mono">Screenshots</h3>
+          <div class="shots" id="app-shots"></div>
+        </div>
+        <section class="guides">
+          <h3 class="mono">Guides and tips</h3>
+          <div id="app-guides"></div>
+        </section>
+      </div>
+      <aside class="dlg-side">
+        <section class="card">
+          <h3 class="mono">About</h3>
+          <dl>
+            <dt class="mono">Kind</dt><dd id="app-kind"></dd>
+            <dt class="mono">Platforms</dt><dd id="app-platforms"></dd>
+            <dt class="mono">Status</dt><dd>In development</dd>
+          </dl>
+        </section>
+        <section class="card">
+          <h3 class="mono">What it needs</h3>
+          <ul class="plain" id="app-needs"></ul>
+        </section>
+        <section class="card">
+          <h3 class="mono">Works with</h3>
+          <ul class="works" id="app-works"></ul>
+        </section>
+      </aside>
+    </div>
+    <footer class="dlg-foot">
+      <button type="button" class="link mono" data-step="-1"></button>
+      <span class="mono" id="app-pos"></span>
+      <button type="button" class="link mono" data-step="1"></button>
+    </footer>
+  </div>
+</dialog>
 </body>
 </html>
