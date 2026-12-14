@@ -29,7 +29,7 @@ for (const g of GROUPS) {
   );
   const grid = el("ul", { className: "tiles" });
   for (const a of apps) {
-    const img = el("img", { src: icon(a), alt: "", width: 56, height: 56, loading: "lazy" });
+    const img = el("img", { src: icon(a), alt: "", width: 56, height: 56 });
     const btn = el("button", { type: "button", className: "tile bevel" },
       el("span", { className: "tile-head" }, img,
         el("span", {}, el("b", {}, a.name), el("span", { className: "mono runs" }, a.runs))),
