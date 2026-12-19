@@ -24,10 +24,12 @@ Put the pictures in `public/img/screens/<app id>/` (for example
 in `apps.js` with a short description. The details window shows a
 Screenshots strip only for apps that have some.
 
-## Help and support (planned)
-Guides go in each app's `guides` in `apps.js` once Help pages exist; the
-details window already has a "Guides and tips" place for them, and the top
-bar has a marked spot for a Help link.
+## Help guides
+`/help/` lists step-by-step guides; each guide's words live in
+`public/help/guides.js`, and each app's "Guides and tips" lists the guides
+that name it. Every step with a screenshot spot shows a dashed "Screenshot
+to come" box naming its file, `public/img/help/<guide id>/<step>.png`. Save
+the picture there and add `img: true` to that step to show it.
 
 ## Licences
 Inter and IBM Plex Mono are licensed under the SIL Open Font License 1.1

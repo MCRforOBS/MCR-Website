@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help | MCR | Master Control Room Suite</title>
+<meta name="description" content="Step-by-step guides for MCR | Master Control Room Suite: setting up the studio, adding your crew, checking computers, practice sessions and fixing problems.">
+<meta name="theme-color" content="#10151b">
+<link rel="icon" href="../img/mcr-mark.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="help.css">
+<script type="module" src="help.js"></script>
+</head>
+<body>
+<header class="top">
+  <a href="/" class="brand"><img src="../img/mcr-wordmark.svg" alt="MCR" width="104" height="43"></a>
+  <nav aria-label="Sections">
+    <a href="/#apps">Apps</a>
+    <a href="/#how">How it works</a>
+    <a href="./" aria-current="page">Help</a>
+  </nav>
+  <span class="badge idle">In development</span>
+</header>
+
+<main class="help">
+  <!-- The list of guides (no #guide in the address). -->
+  <section id="list" class="section first" aria-labelledby="help-h">
+    <div class="sec-head">
+      <div>
+        <h2 id="help-h">Help and guides</h2>
+        <p>Step-by-step guides for the things you'll do most. Button names are in <b>bold</b>, exactly as the apps show them.</p>
+      </div>
+    </div>
+    <div id="groups"></div>
+  </section>
+
+  <!-- One guide (address ends in #<guide id>). -->
+  <article id="guide" class="section first" hidden aria-labelledby="g-title">
+    <p><a class="link mono back" href="./">← All guides</a></p>
+    <header class="g-head">
+      <span class="mono kicker" id="g-group"></span>
+      <h1 id="g-title"></h1>
+      <p class="lede" id="g-summary"></p>
+      <p class="mono g-meta" id="g-meta"></p>
+    </header>
+    <section class="g-needs bevel" id="g-needs-wrap">
+      <h2 class="mono">Before you start</h2>
+      <ul id="g-needs"></ul>
+    </section>
+    <ol class="g-steps" id="g-steps"></ol>
+    <section class="g-tips" id="g-tips-wrap">
+      <h2 class="mono">Good to know</h2>
+      <ul id="g-tips"></ul>
+    </section>
+    <nav class="g-nav mono" aria-label="Other guides">
+      <a class="link" id="g-prev" href=""></a>
+      <a class="link" id="g-next" href=""></a>
+    </nav>
+  </article>
+</main>
+
+<footer>
+  <img src="../img/mcr-mark.svg" alt="" width="26" height="24">
+  <p>MCR | Master Control Room Suite is not affiliated with OBS Studio.</p>
+  <p class="mono">MCRSUITE.APP / © 2026</p>
+</footer>
+</body>
+</html>
