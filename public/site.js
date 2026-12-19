@@ -1,5 +1,11 @@
 // Draws the app tiles from apps.js and runs the details window.
 import { APPS as ALL, GROUPS } from "./apps.js";
+import { GUIDES } from "./help/guides.js";
+
+// Each app's "Guides and tips" lists the Help guides that name it.
+for (const a of ALL) {
+  a.guides = [...a.guides, ...GUIDES.filter((g) => g.apps?.includes(a.id)).map((g) => ({ title: g.title, href: `help/#${g.id}` }))];
+}
 
 // In page order: by group, as the tiles appear (previous/next follow it).
 const APPS = GROUPS.flatMap((g) => ALL.filter((a) => a.group === g.id));

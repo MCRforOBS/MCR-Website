@@ -6,9 +6,8 @@
 // app’s `shots`, e.g. { src: "img/screens/omni/matrix.png", alt: "Omni’s matrix view" }.
 // The window shows a Screenshots strip only when an app has some.
 //
-// Guides: list them in `guides` as { title, href } once Help pages exist
-// (MCR-Manager docs/DESIGN.md §13.1 "MCR domain"). Until then the window
-// keeps a placeholder, like Manager’s own module page.
+// Guides: the Help guides that name an app (help/guides.js, `apps`) show
+// in its window by themselves. `guides` here adds others as { title, href }.
 
 export const GROUPS = [
   { id: "show", name: "Show production", line: "Plan the show, manage the stage and keep track of the action." },
