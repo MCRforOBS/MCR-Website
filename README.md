@@ -41,7 +41,9 @@ hashes; at most 3 of each kind an hour per account. "Forgot password"
 answers the same whether or not the account exists. The Resend key is the
 Cloudflare secret `RESEND_API_KEY` (Worker, Settings, Variables and
 Secrets), never in this repository; without it the pages say email isn't
-set up yet.
+set up yet. Previews have their own list there ("Previews Base"), so the
+key is saved in both; a preview built before the key was added needs a
+new build to see it.
 
 Not yet: changing the email address, linking a Core and the reset file,
 Google / Microsoft / GitHub sign-in.
