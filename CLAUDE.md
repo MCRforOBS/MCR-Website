@@ -13,6 +13,10 @@ Suite-wide decisions live in the MCR-Manager repo (`docs/DESIGN.md`, §13.1
 ## Rules
 - Plain static files (HTML, CSS, images, fonts) in `public/`; no build step.
   Cloudflare Workers serves that folder as it is (`wrangler.jsonc`).
+- `src/worker.js` handles only the beta sign-up (`/beta/`, `/api/beta`):
+  sign-ups go to the D1 database `mcr-beta` in the owner's Cloudflare
+  (`mcr-beta-preview` on previews). `BETA_SIGNUP` keeps it hidden on the
+  live site until the owner says go. Never log sign-up details.
 - Look follows the MCR component system (MCR-Manager `brand/`, tokens in
   `src/app.css`): Inter, square corners with the one bevelled corner,
   MCR red for the brand, tally red only for on-air.

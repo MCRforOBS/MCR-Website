@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beta testing | MCR | Master Control Room Suite</title>
+<meta name="description" content="Sign up to hear when beta testing for MCR | Master Control Room Suite opens.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#10151b">
+<link rel="icon" href="/img/mcr-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script src="/beta/beta.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a href="/" class="brand"><img src="/img/mcr-wordmark.svg" alt="MCR" width="104" height="43"></a>
+  <nav aria-label="Sections">
+    <a href="/#apps">Apps</a>
+    <a href="/#how">How it works</a>
+    <a href="/#signals">Status</a>
+    <a href="/#live">Reliability</a>
+  </nav>
+  <span class="badge idle">In development</span>
+</header>
+
+<main class="beta">
+  <section class="beta-intro">
+    <p class="kicker">Beta testing</p>
+    <h1>Help us test MCR.</h1>
+    <p class="lede">We’re looking for school and small-college crews, church media teams, production companies and solo operators to try MCR on real shows. Leave your details and we’ll let you know when beta testing opens.</p>
+    <p class="lede">Only your name and email are required. Everything else helps us pick a good mix of productions, so share as much as you like.</p>
+    <p class="note">In development for Windows. macOS is planned.</p>
+  </section>
+
+  <div class="msg ok" id="thanks" role="status" hidden>
+    <span class="badge ready">Signed up</span>
+    <p>Thanks! You’re on the list. We’ll email you when beta testing opens. Signing up again with the same email updates your answers.</p>
+  </div>
+  <div class="msg bad" id="error" role="alert" hidden>
+    <span class="badge failed">Not sent</span>
+    <p id="error-text">Something went wrong. Please try again.</p>
+  </div>
+
+  <form class="beta-form bevel" method="post" action="/api/beta">
+    <fieldset>
+      <legend class="mono">About you</legend>
+      <div class="row2">
+        <label><span>Name <em>Required</em></span><input name="name" autocomplete="name" required maxlength="100"></label>
+        <label><span>Email <em>Required</em></span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+      </div>
+      <div class="row2">
+        <label>School, church or organization<input name="org" autocomplete="organization" maxlength="150"></label>
+        <label>Your role
+          <select name="role">
+            <option value="">Choose one</option>
+            <option>Director or producer</option>
+            <option>Technical director</option>
+            <option>Graphics or replay operator</option>
+            <option>Audio</option>
+            <option>Teacher or adviser</option>
+            <option>Student</option>
+            <option>Volunteer</option>
+            <option>Solo streamer</option>
+            <option>Other</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend class="mono">Your productions</legend>
+      <div class="row2">
+        <label>Kind of production
+          <select name="kind">
+            <option value="">Choose one</option>
+            <option>School or college sports</option>
+            <option>Church or worship</option>
+            <option>Conference or corporate</option>
+            <option>Local news or community TV</option>
+            <option>Live music or theater</option>
+            <option>Solo livestream</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label>Crew size on a typical show
+          <select name="crew">
+            <option value="">Choose one</option>
+            <option>Just me</option>
+            <option>2 to 5</option>
+            <option>6 to 15</option>
+            <option>16 or more</option>
+          </select>
+        </label>
+      </div>
+      <div class="radio-row" role="group" aria-label="Computers you use">
+        <span class="label">Computers you use</span>
+        <label class="check"><input type="radio" name="computer" value="Windows"> Windows</label>
+        <label class="check"><input type="radio" name="computer" value="Mac"> Mac</label>
+        <label class="check"><input type="radio" name="computer" value="Both"> Both</label>
+      </div>
+      <div class="check-grid" role="group" aria-label="Equipment you use">
+        <span class="label">Equipment you use</span>
+        <label class="check"><input type="checkbox" name="gear" value="OBS Studio"> OBS Studio</label>
+        <label class="check"><input type="checkbox" name="gear" value="Capture cards"> Capture cards</label>
+        <label class="check"><input type="checkbox" name="gear" value="Blackmagic ATEM"> Blackmagic ATEM</label>
+        <label class="check"><input type="checkbox" name="gear" value="NDI"> NDI</label>
+        <label class="check"><input type="checkbox" name="gear" value="Dante"> Dante</label>
+        <label class="check"><input type="checkbox" name="gear" value="Stream Deck"> Stream Deck</label>
+        <label class="check"><input type="checkbox" name="gear" value="Bitfocus Companion"> Bitfocus Companion</label>
+        <label class="check"><input type="checkbox" name="gear" value="vMix"> vMix</label>
+      </div>
+      <label>What would you like to produce with MCR?<textarea name="plans" rows="4" maxlength="2000" placeholder="For example: Friday night basketball with three cameras, a scorebug and replays."></textarea></label>
+      <label>How did you hear about MCR?<input name="heard" maxlength="200"></label>
+      <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+    </fieldset>
+
+    <p class="privacy">We’ll use this only to contact you about MCR beta testing, and we won’t share it. Want to be removed? Reply to any email from us.</p>
+    <p><button class="btn primary" type="submit">Sign up for beta news</button></p>
+  </form>
+</main>
+
+<footer>
+  <img src="/img/mcr-mark.svg" alt="" width="26" height="24">
+  <p>MCR | Master Control Room Suite is not affiliated with OBS Studio.</p>
+  <p class="mono">MCRSUITE.APP / © 2026</p>
+</footer>
+</body>
+</html>

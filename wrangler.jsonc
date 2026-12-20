@@ -1,6 +1,25 @@
 // Cloudflare Workers serves the files in public/ as they are (no build step).
+// A small Worker (src/worker.js) handles only the beta sign-up: it keeps
+// sign-ups in a D1 database in the owner's Cloudflare account and hides
+// /beta/ unless BETA_SIGNUP is "on". Live: off until the owner says go.
+// Previews (dev, pull requests) have it on, with their own test database.
 {
   "name": "mcr-website",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/beta", "/beta/*", "/api/*"]
+  },
+  "vars": { "BETA_SIGNUP": "off" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "mcr-beta", "database_id": "dd1daae4-b326-4fa7-969b-b54e5a734c36" }
+  ],
+  "previews": {
+    "vars": { "BETA_SIGNUP": "on" },
+    "d1_databases": [
+      { "binding": "DB", "database_name": "mcr-beta-preview", "database_id": "b7a72d3c-c646-49c9-9ac3-98f25bf74c04" }
+    ]
+  }
 }

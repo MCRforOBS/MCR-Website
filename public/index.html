@@ -4,70 +4,257 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MCR | Master Control Room Suite</title>
-<meta name="description" content="A control room built around OBS: rundown, graphics, routing, replays, stats and crew talkback, all coordinated by one hub.">
+<meta name="description" content="OBS runs the stream. MCR runs the show: rundown, graphics, routing, replay, stats and crew talkback, with each person on their own workstation.">
 <meta name="theme-color" content="#10151b">
 <link rel="icon" href="img/mcr-mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script type="module" src="site.js"></script>
 </head>
 <body>
 <header class="top">
-  <a href="/" class="brand"><img src="img/mcr-wordmark.svg" alt="MCR" width="120" height="50"></a>
-  <p class="state"><i aria-hidden="true"></i>In development</p>
+  <a href="/" class="brand"><img src="img/mcr-wordmark.svg" alt="MCR" width="104" height="43"></a>
+  <nav aria-label="Sections">
+    <a href="#apps">Apps</a>
+    <a href="#how">How it works</a>
+    <a href="#signals">Status</a>
+    <a href="#live">Reliability</a>
+    <a href="help/">Help</a>
+  </nav>
+  <span class="badge idle">In development</span>
 </header>
 
 <main>
   <section class="hero">
-    <h1>The control room,<br>built around OBS.</h1>
-    <p class="lede">Master Control Room Suite turns one OBS computer, or a whole studio of them, into a coordinated control room: the rundown, broadcast graphics, audio and video routing, replays, live stats and crew talkback. Every app answers to one hub, so the show keeps going when any one of them closes.</p>
-    <p class="when">Beta testing comes next. Windows first, macOS on the way.</p>
+    <div class="hero-copy">
+      <p class="kicker">MCR | Master Control Room Suite</p>
+      <h1>OBS runs the stream. MCR runs the&nbsp;show.</h1>
+      <p class="lede">You’re switching cameras in OBS Studio. A student at the next laptop keeps score, and someone in the booth is lining up a replay. MCR gives each person the controls they need to work on the same show.</p>
+      <p class="lede">On your own tonight? Run the show from a panel inside OBS.</p>
+      <p class="ctas">
+        <a class="btn primary" href="#apps">Explore the apps</a>
+        <a class="btn" href="#how">See how it works</a>
+      </p>
+      <p class="note">In development for Windows. macOS is planned.</p>
+    </div>
+
+    <figure class="rundown bevel" role="img" aria-label="An example rundown for a varsity basketball game: starting lineups on air, the national anthem cued next, and a TAKE NEXT button.">
+      <div class="rd-head"><b>MCR | Rundown</b><span class="mono">VARSITY VS. EAST RIDGE</span></div>
+      <div class="rd-clock">
+        <div><span class="mono label">SHOW CLOCK</span><span class="mono time">18:58:41:07</span></div>
+        <span class="badge onair">ON AIR</span>
+      </div>
+      <ol class="rd-rows">
+        <li class="live"><span class="mono">001</span><span>Starting lineups</span><span class="mono">00:01:30:00</span><span class="badge onair">ON AIR</span></li>
+        <li><span class="mono">002</span><span>National anthem</span><span class="mono">00:02:00:00</span><span class="badge preview">Preview</span></li>
+        <li><span class="mono">003</span><span>Tip-off</span><span class="mono">00:00:15:00</span><span class="badge ready">Ready</span></li>
+        <li><span class="mono">004</span><span>Halftime: Coach Dana</span><span class="mono">00:03:00:00</span><span class="badge connected">Connected</span></li>
+        <li><span class="mono">005</span><span>Second half</span><span class="mono">00:20:00:00</span><span class="badge idle">Later</span></li>
+      </ol>
+      <div class="rd-transport">
+        <span class="btn primary">TAKE NEXT</span><span class="btn">Hold</span>
+        <span class="mono auto">NEXT: NATIONAL ANTHEM</span>
+      </div>
+    </figure>
   </section>
 
-  <section class="hub" aria-labelledby="hub-h">
-    <h2 id="hub-h">One hub. Every seat.</h2>
-    <p class="sub">MCR | Core sits in the middle. It checks who may do what, keeps everyone's screens in step and carries out each cue in OBS. MCR | Manager installs and updates the rest.</p>
-    <div class="map">
-      <svg viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true">
-          <line x1="50" y1="31.25" x2="89.00" y2="31.25" style="--i:0"/>
-          <line x1="50" y1="31.25" x2="83.77" y2="44.00" style="--i:1"/>
-          <line x1="50" y1="31.25" x2="16.23" y2="44.00" style="--i:2"/>
-          <line x1="50" y1="31.25" x2="11.00" y2="31.25" style="--i:3"/>
-          <line x1="50" y1="31.25" x2="16.23" y2="18.50" style="--i:4"/>
-          <line x1="50" y1="31.25" x2="30.50" y2="9.17" style="--i:5"/>
-          <line x1="50" y1="31.25" x2="50.00" y2="5.75" style="--i:6"/>
-          <line x1="50" y1="31.25" x2="69.50" y2="9.17" style="--i:7"/>
-          <line x1="50" y1="31.25" x2="83.77" y2="18.50" style="--i:8"/>
-          <line class="obs" x1="50" y1="31.25" x2="50" y2="56.75" style="--i:9"/>
-      </svg>
-      <ul>
-          <li class="node" style="left:89.00%;top:50.00%;--i:0"><b>MCR | Omni</b><span>Patch bay for every camera, mic and output</span></li>
-          <li class="node" style="left:83.77%;top:70.40%;--i:1"><b>MCR | Data</b><span>Results and spreadsheets, live in graphics</span></li>
-          <li class="node" style="left:16.23%;top:70.40%;--i:2"><b>MCR | Stats</b><span>Scorekeeping for six sports and counting</span></li>
-          <li class="node" style="left:11.00%;top:50.00%;--i:3"><b>MCR | Show Control</b><span>The rundown: cues, timing and TAKE</span></li>
-          <li class="node" style="left:16.23%;top:29.60%;--i:4"><b>MCR | GAS + GAS Live</b><span>Design graphics, then play them on air</span></li>
-          <li class="node" style="left:30.50%;top:14.67%;--i:5"><b>MCR | Replay Studio</b><span>Instant replays and slow motion</span></li>
-          <li class="node" style="left:50.00%;top:9.20%;--i:6"><b>MCR | Comms</b><span>Talkback and chat for the crew</span></li>
-          <li class="node" style="left:69.50%;top:14.67%;--i:7"><b>MCR | Deckhand</b><span>Presentations in step on every computer</span></li>
-          <li class="node" style="left:83.77%;top:29.60%;--i:8"><b>MCR | Downstage</b><span>Stage displays for speakers and managers</span></li>
-          <li class="node core" style="left:50%;top:50%"><b>MCR | Core</b><span>The hub</span></li>
-          <li class="node obs" style="left:50%;top:90.80%"><b>OBS Studio</b><span>Program</span></li>
-      </ul>
+
+  <section id="crew" class="section" aria-labelledby="crew-h">
+    <div class="sec-head">
+      <div><h2 id="crew-h"><span class="num">01</span>What’s your crew working on?</h2></div>
+    </div>
+    <div class="shortcuts">
+      <article class="shortcut bevel">
+        <h3>Game night</h3>
+        <p>Keep score in Stats, feed the scorebug through GAS Live and send camera feeds from Omni to Replay Studio. Use Comms to call the replay.</p>
+        <ul class="app-chips">
+          <li><button type="button" data-app="stats">Stats</button></li>
+          <li><button type="button" data-app="gaslive">GAS Live</button></li>
+          <li><button type="button" data-app="omni">Omni</button></li>
+          <li><button type="button" data-app="replay">Replay Studio</button></li>
+          <li><button type="button" data-app="comms">Comms</button></li>
+        </ul>
+      </article>
+      <article class="shortcut bevel">
+        <h3>Service or assembly</h3>
+        <p>Follow the rundown in Show Control, advance PowerPoint with Deckhand and send notes or a “Wrap up” message to Downstage.</p>
+        <ul class="app-chips">
+          <li><button type="button" data-app="showcontrol">Show Control</button></li>
+          <li><button type="button" data-app="deckhand">Deckhand</button></li>
+          <li><button type="button" data-app="downstage">Downstage</button></li>
+        </ul>
+      </article>
+      <article class="shortcut bevel">
+        <h3>Just you</h3>
+        <p>Arrange your most-used controls in Dashboard, add a countdown with Source Widgets and trigger cues from a Stream Deck if you have one.</p>
+        <ul class="app-chips">
+          <li><button type="button" data-app="dashboard">Dashboard</button></li>
+          <li><button type="button" data-app="sourcewidgets">Source Widgets</button></li>
+          <li><button type="button" data-app="streamdeck">Stream Deck</button></li>
+        </ul>
+      </article>
     </div>
   </section>
 
-  <section class="live" aria-labelledby="live-h">
-    <h2 id="live-h">Made for live.</h2>
-    <dl>
-      <div><dt>The show doesn’t stop.</dt><dd>Core, OBS and each app run on their own. Close an app, or lose one, and what’s on air stays on air.</dd></div>
-      <div><dt>One operator or forty.</dt><dd>Start solo from a dock inside OBS. Add crew seats, roles and permissions as the crew grows.</dd></div>
-      <div><dt>Your network, not the cloud.</dt><dd>Everything runs on the studio network with no internet needed during a show. Updates wait until nothing is live.</dd></div>
-    </dl>
+  <section id="apps" class="section" aria-labelledby="apps-h">
+    <div class="sec-head">
+      <div>
+        <h2 id="apps-h"><span class="num">02</span>Build the control room you need.</h2>
+        <p>Maybe you just need a better way to run graphics for your Sunday service. Maybe you’re producing a six-camera basketball game with commentary, instant replay and live statistics.</p>
+        <p>Start with the tools you need today and add more as your production grows. Every MCR app connects through Core, so your crew can work together across several computers on the same network.</p>
+      </div>
+      <span class="mono aside" id="apps-count">19 APPS / 6 GROUPS</span>
+    </div>
+    <div class="chips" role="toolbar" aria-label="Show a group"></div>
+    <div id="groups"></div>
+    <noscript><p class="muted">Turn on JavaScript to see the apps.</p></noscript>
+  </section>
+
+  <section id="how" class="section" aria-labelledby="how-h">
+    <div class="sec-head">
+      <div>
+        <h2 id="how-h"><span class="num">03</span>How the pieces fit together</h2>
+        <p>MCR sits beside OBS rather than replacing it. OBS still switches, streams and records Program; MCR handles everything the crew around it needs.</p>
+      </div>
+    </div>
+    <ol class="how">
+      <li><span class="mono">CORE</span><h3>Core runs next to OBS.</h3><p>Core runs in the background on the show computer. It carries out cues in OBS and keeps every app informed about what’s happening in the show.</p></li>
+      <li><span class="mono">WORKSTATIONS</span><h3>Each job gets its own seat.</h3><p>Other computers on the studio network run the apps their operators need and connect to Core. Working alone? Everything can run on one computer.</p></li>
+      <li><span class="mono">ROLES</span><h3>Permissions that make sense in a control room.</h3><p>Your scorekeeper needs the scoreboard. They probably don’t need the ability to stop your stream. Give each person a role, and Core checks it on every request.</p></li>
+      <li><span class="mono">MANAGER</span><h3>Manager sets up each computer.</h3><p>Manager installs the apps you choose on each computer, keeps them up to date and manages your team’s accounts.</p></li>
+    </ol>
+  </section>
+
+  <section id="signals" class="section" aria-labelledby="signals-h">
+    <div class="sec-head">
+      <div>
+        <h2 id="signals-h"><span class="num">04</span>Everyone should know what’s on air.</h2>
+        <p>A graphics operator shouldn’t have to ask the director whether a lower third is still live. A director shouldn’t have to guess whether replay is ready.</p>
+        <p>MCR uses the same status indicators across every app and workstation. Once you’ve learned them, you’ll recognize them anywhere in the suite.</p>
+      </div>
+      <span class="mono aside">RED MEANS ON AIR</span>
+    </div>
+    <ul class="signals">
+      <li><span class="badge connected">Connected</span><p>Communication is established.</p></li>
+      <li><span class="badge ready">Ready</span><p>Checked and available for use.</p></li>
+      <li><span class="badge preview">Preview</span><p>Cued up and visible to the operator.</p></li>
+      <li><span class="badge onair">ON AIR</span><p>Currently visible to the audience.</p></li>
+      <li><span class="badge warning">Warning</span><p>Something needs your attention, sometimes right away.</p></li>
+      <li><span class="badge failed">Failed</span><p>An operation couldn’t be completed. MCR shows why.</p></li>
+    </ul>
+    <p class="sig-note">Red is reserved for ON AIR throughout MCR.</p>
+  </section>
+
+
+  <section id="live" class="section" aria-labelledby="live-h">
+    <div class="sec-head">
+      <div>
+        <h2 id="live-h"><span class="num">05</span>Built around the realities of live production.</h2>
+        <p>Equipment disconnects. Applications crash. Networks occasionally have other plans. MCR is designed to limit how much those problems can affect the rest of your show.</p>
+      </div>
+    </div>
+    <div class="promises">
+      <article class="promise bevel">
+        <span class="mono">INDEPENDENT APPS</span>
+        <h3>If Stats closes, the game stays on air.</h3>
+        <p>OBS keeps broadcasting if your scorekeeping app closes mid-game. Graphics, replay and the other tools run independently, so you can restart the one that stopped while the show continues.</p>
+        <span class="badge ready">Program holds</span>
+      </article>
+      <article class="promise bevel">
+        <span class="mono">LOCAL CONTROL</span>
+        <h3>If the venue’s internet drops, you keep cueing.</h3>
+        <p>Your production network doesn’t need internet access. You can still switch cameras, run graphics and control OBS. Streaming to an online platform needs internet, of course.</p>
+        <span class="badge connected">Local control</span>
+      </article>
+      <article class="promise bevel">
+        <span class="mono">UPDATES</span>
+        <h3>Updates wait until you’re off air.</h3>
+        <p>The middle of a broadcast is a terrible time to install a software update. MCR | Manager holds updates while your show is live.</p>
+        <span class="badge warning">Updates on hold</span>
+      </article>
+    </div>
+  </section>
+  <section id="founder" class="section" aria-labelledby="founder-h">
+    <div class="founder">
+      <h2 id="founder-h"><span class="num">06</span>A word from the founder</h2>
+      <div class="letter">
+        <p>I’ve spent enough time in live production to appreciate just how much goes into putting a show together. I’ve also seen how much creativity and ingenuity it takes when the equipment, budget or personnel simply aren’t there.</p>
+        <p>That’s a big part of why I’m building MCR.</p>
+        <p>My goal is to develop a suite of tools capable of supporting everything from large-scale professional productions to the smallest community broadcasts. A high school broadcasting its first football game, a church sharing its Sunday service and a production company managing a multi-camera event all deserve access to reliable, thoughtfully designed production tools.</p>
+        <p>The size of a production has very little bearing on how much it matters to the people watching it.</p>
+        <p>Reliability and usability are at the forefront of every decision I make with MCR. When you’re live, you should be able to focus on the production itself. You should know what’s happening, what’s coming next and, when something inevitably goes wrong, what you can do about it. Software should make those moments easier to manage.</p>
+        <p>I’m building MCR as a collection of interconnected applications, each serving a specific purpose within the production environment. That vision extends from graphics creation, show planning and instant replay to audio and video routing, network connectivity, communications and media archiving.</p>
+        <p>You’ll be able to build a system around the needs of your production, whether that means running a handful of tools on a single computer or distributing responsibilities across an entire network of workstations.</p>
+        <p>I also believe that the equipment and software you’ve already invested in should have a place in that environment. Planned integrations include Blackmagic Design hardware, Bitfocus Companion, NDI, Dante and other technologies used throughout the broadcast industry. Interoperability will continue to be an important part of MCR’s development.</p>
+        <p>I want experienced broadcast professionals to find the depth and flexibility they expect, while giving students, volunteers and newcomers an approachable way to learn the same production workflows used throughout the industry.</p>
+        <p>There’s a tremendous amount of talent in schools, churches, community organizations and independent production teams. Too often, the limiting factor is access to the tools.</p>
+        <p>I’d like to help change that.</p>
+      </div>
+      <p class="sig"><b>Chandler Solomon</b><span>Founder &amp; Developer</span><span class="mono">MCR | MASTER CONTROL ROOM SUITE</span></p>
+    </div>
   </section>
 </main>
 
 <footer>
-  <img src="img/mcr-mark.svg" alt="" width="28" height="26">
-  <p>MCR | Master Control Room Suite. OBS Studio is a separate project; MCR is not affiliated with it.</p>
-  <p>© 2026</p>
+  <img src="img/mcr-mark.svg" alt="" width="26" height="24">
+  <p>MCR | Master Control Room Suite is not affiliated with OBS Studio.</p>
+  <p class="mono">MCRSUITE.APP / © 2026</p>
 </footer>
+
+<dialog id="app" aria-labelledby="app-name">
+  <div class="dlg">
+    <header class="dlg-head">
+      <img id="app-icon" src="" alt="" width="72" height="72">
+      <div>
+        <span class="mono" id="app-group"></span>
+        <h2 id="app-name"></h2>
+        <p id="app-line"></p>
+      </div>
+      <button class="btn close" type="button" data-close>Close <span aria-hidden="true">✕</span></button>
+    </header>
+    <div class="dlg-body">
+      <div class="dlg-main">
+        <section class="story">
+          <h3 id="app-lead"></h3>
+          <p id="app-story"></p>
+        </section>
+        <section>
+          <h3 class="mono">What it does</h3>
+          <ul class="dots" id="app-does"></ul>
+        </section>
+        <div id="app-shots-wrap" hidden>
+          <h3 class="mono">Screenshots</h3>
+          <div class="shots" id="app-shots"></div>
+        </div>
+        <section class="guides" id="app-guides-wrap" hidden>
+          <h3 class="mono">Guides and tips</h3>
+          <ul class="plain" id="app-guides"></ul>
+        </section>
+      </div>
+      <aside class="dlg-side">
+        <section class="card">
+          <h3 class="mono">About</h3>
+          <dl>
+            <dt class="mono">Kind</dt><dd id="app-kind"></dd>
+            <dt class="mono">Platforms</dt><dd id="app-platforms"></dd>
+          </dl>
+        </section>
+        <section class="card">
+          <h3 class="mono">What it needs</h3>
+          <ul class="plain" id="app-needs"></ul>
+        </section>
+        <section class="card">
+          <h3 class="mono">Works with</h3>
+          <ul class="works" id="app-works"></ul>
+        </section>
+      </aside>
+    </div>
+    <footer class="dlg-foot">
+      <button type="button" class="link mono" data-step="-1"></button>
+      <span class="mono" id="app-pos"></span>
+      <button type="button" class="link mono" data-step="1"></button>
+    </footer>
+  </div>
+</dialog>
 </body>
 </html>
