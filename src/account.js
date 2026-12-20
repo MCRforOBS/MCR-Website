@@ -10,10 +10,13 @@
 // - Email (src/email.js, Resend): confirming the address and resetting a
 //   password, by single-use links whose tokens are kept only as hashes.
 //
-// Not yet: changing the email address, linking a Core, Google / Microsoft /
-// GitHub sign-in.
+// - Linking a studio's Primary Core and getting back in through it:
+//   src/studio.js.
+//
+// Not yet: changing the email address, Google / Microsoft / GitHub sign-in.
 
 import { emailReady, resetEmail, sendEmail, verifyEmail } from "./email.js";
+import { forgetStudios, handleStudioAccount, studioList } from "./studio.js";
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS accounts (
@@ -90,12 +93,15 @@ export async function handleAccount(request, env, url) {
     const action = url.pathname.slice("/api/account/".length);
     const db = env.ACCOUNTS_DB;
     if (request.method === "GET") {
+      if (action === "studios") return handleStudioAccount(action, request, db, {});
       if (action === "me") return me(request, db);
       if (action === "export") return exportAll(request, db);
       return reply(404, { error: "Not found." });
     }
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== "object") return reply(400, { error: "Use the form on this site." });
+    const studioReply = await handleStudioAccount(action, request, db, body);
+    if (studioReply) return studioReply;
     switch (action) {
       case "signup":
         return signUp(db, env, body, url);
@@ -292,6 +298,7 @@ async function deleteAccount(request, db, body, url) {
   }
   // Everything we hold about the account goes, at once.
   await db.batch([
+    ...(await forgetStudios(db, account.id)),
     db.prepare("DELETE FROM sessions WHERE account_id = ?1").bind(account.id),
     db.prepare("DELETE FROM tokens WHERE account_id = ?1").bind(account.id),
     db.prepare("DELETE FROM attempts WHERE email = ?1").bind(account.email),
@@ -310,6 +317,7 @@ async function exportAll(request, db) {
   const data = {
     about: "Everything MCR | Master Control Room Suite keeps about your online account.",
     account: view(account),
+    linked_studios: await studioList(db, account.id),
     signed_in_sessions: (sessions.results ?? []).map((s) => ({ expires: new Date(s.expires_at * 1000).toISOString() })),
     password: "Kept only as a salted hash; nobody can read it back.",
   };
@@ -381,7 +389,7 @@ async function startSession(db, accountId, url, status, extra = {}) {
   });
 }
 
-async function signedIn(request, db) {
+export async function signedIn(request, db) {
   const token = cookie(request);
   if (!token) return null;
   const row = await db
@@ -422,7 +430,7 @@ async function hashPassword(password, salt = crypto.getRandomValues(new Uint8Arr
   return `pbkdf2-sha256$${rounds}$${base64url(salt)}$${base64url(new Uint8Array(bits))}`;
 }
 
-async function checkPassword(password, stored) {
+export async function checkPassword(password, stored) {
   const [kind, rounds, salt, hash] = String(stored).split("$");
   if (kind !== "pbkdf2-sha256" || !rounds || !salt || !hash) return false;
   const again = await hashPassword(password, fromBase64url(salt), Number(rounds));
@@ -455,7 +463,7 @@ function view(a) {
   };
 }
 
-function text(v, max) {
+export function text(v, max) {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
 }
 
@@ -463,23 +471,23 @@ function validEmail(e) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 }
 
-async function sha256(s) {
+export async function sha256(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return base64url(new Uint8Array(d));
 }
 
-function base64url(bytes) {
+export function base64url(bytes) {
   let s = "";
   for (const b of bytes) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function fromBase64url(s) {
+export function fromBase64url(s) {
   const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 }
 
-function reply(status, body, headers = {}) {
+export function reply(status, body, headers = {}) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },

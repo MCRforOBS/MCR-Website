@@ -43,6 +43,19 @@
 
   <p class="loading muted" id="loading">Checking whether you’re signed in…</p>
 
+  <!-- A code from MCR | Manager (link a studio, or get back into one). -->
+  <section class="beta-form bevel approve" id="approve" hidden>
+    <p class="mono legend" id="approve-kind">Link a studio</p>
+    <h2 id="approve-title"></h2>
+    <p class="approve-meta mono" id="approve-meta"></p>
+    <p id="approve-text"></p>
+    <p class="privacy" id="approve-signin" hidden>Sign in (or create an account) below to answer.</p>
+    <p class="actions" id="approve-buttons" hidden>
+      <button class="btn primary" type="button" id="approve-yes">Approve</button>
+      <button class="btn" type="button" id="approve-no">This wasn’t me</button>
+    </p>
+  </section>
+
   <!-- Signed out: sign in or create an account. -->
   <section id="out" hidden>
     <div class="tabs" role="tablist" aria-label="Sign in or create an account">
@@ -162,11 +175,20 @@
       <p><button class="btn" type="submit">Change password</button></p>
     </form>
 
+    <section class="beta-form bevel studios" id="studios">
+      <p class="mono legend">Your studios</p>
+      <p class="privacy" id="studios-none">No studios linked yet. To link one, open MCR | Manager on the studio’s Primary Core as an Owner, go to Licenses and choose <b>Link to an online account</b>. Only the studio’s name and Core ID come online.</p>
+      <ul class="studio-list" id="studio-list"></ul>
+      <form id="resetfile" hidden>
+        <p class="privacy">A reset file lets MCR | Manager on <b id="resetfile-name"></b> set a new Owner password once, without internet. Copy it to the studio on a USB stick and open it from Manager’s “Forgot password”. It stops working after 7 days; keep it private.</p>
+        <label>Type your password to make the file<input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+        <p class="actions"><button class="btn primary" type="submit">Download reset file</button> <button class="link" type="button" id="resetfile-cancel">Cancel</button></p>
+      </form>
+    </section>
+
     <section class="beta-form bevel later">
       <p class="mono legend">Coming later</p>
       <ul>
-        <li>Link your studio’s Primary Core, so you can get back in if you lose its Owner password.</li>
-        <li>A reset file for studios that never go online.</li>
         <li>Sign in with Google, Microsoft or GitHub.</li>
       </ul>
     </section>
