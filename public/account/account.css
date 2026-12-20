@@ -10,7 +10,7 @@
 .account .who .kick { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--dim); }
 .account .who-name { font-size: 22px; font-weight: 600; margin-top: 2px; }
 .account .later ul { margin: 0; padding-left: 20px; color: var(--sec); display: flex; flex-direction: column; gap: 6px; }
-.account .later .legend { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; margin: 0; }
+.account .later .legend, .account .studios .legend, .account .approve .legend { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; margin: 0; }
 .account .danger { border-color: #4a2a30; }
 .btn.bad { background: #342126; border-color: #ff7a70; color: #ffe6e3; }
 .btn.bad:hover { background: #4a2a30; }
@@ -18,6 +18,14 @@
 .account .actions .link { color: var(--muted); font-size: 14.5px; }
 .account .unverified { align-items: center; }
 .account .unverified p { flex: 1; }
+.account .approve { border-color: var(--brand); }
+.account .approve h2 { font-size: 22px; }
+.account .approve-meta { font-size: 12.5px; color: var(--dim); }
+.account .studio-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.account .studio-list li { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 16px; background: var(--well); border: var(--line) solid var(--border); }
+.account .studio-list .name { font-weight: 600; }
+.account .studio-list .meta { font-size: 12.5px; color: var(--dim); }
+.account .studio-list .grow { flex: 1; min-width: 200px; }
 .account input:disabled { opacity: .7; cursor: not-allowed; }
 @media (max-width: 720px) {
   .account .who, .account .unverified { flex-direction: column; align-items: flex-start; padding: 18px 16px; }

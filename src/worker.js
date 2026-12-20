@@ -5,10 +5,12 @@
 // so it can't be seen on the live site until the owner says go:
 // - BETA_SIGNUP: /beta/ and /api/beta. Sign-ups go to the D1 database DB.
 // - ACCOUNTS: /account/ and /api/account/*. Accounts go to the D1 database
-//   ACCOUNTS_DB (src/account.js).
+//   ACCOUNTS_DB (src/account.js). MCR | Manager links studios through
+//   /api/core/* under the same switch (src/studio.js).
 // Nothing is logged.
 
 import { handleAccount } from "./account.js";
+import { handleCore } from "./studio.js";
 
 const LIMITS = {
   name: 100, email: 254, org: 150, kind: 60, role: 60, computer: 30,
@@ -30,6 +32,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
+    if (path.startsWith("/api/core/")) {
+      if (env.ACCOUNTS !== "on") return notFound();
+      return handleCore(request, env, url);
+    }
     if (path === "/account" || path.startsWith("/account/") || path.startsWith("/api/account/")) {
       if (env.ACCOUNTS !== "on") return notFound();
       if (path.startsWith("/api/")) return handleAccount(request, env, url);

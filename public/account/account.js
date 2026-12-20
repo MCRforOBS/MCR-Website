@@ -20,13 +20,141 @@ async function call(path, body) {
 
 function signedOut() {
   show("loading", false); show("in", false); show("reset", false); show("out", true);
+  showApproval(false);
   $("title").textContent = "An account for studio Owners and Administrators.";
   show("intro", true);
 }
 
+// ---- Studios linked through MCR | Manager ----
+
+// Kept for the code's 10 minutes, so it survives confirming the email in
+// another tab.
+function savedCode() {
+  try {
+    const c = JSON.parse(localStorage.getItem("mcr-link-code"));
+    if (c && Date.now() - c.at < 10 * 60 * 1000) return c.code;
+  } catch { /* nothing saved */ }
+  localStorage.removeItem("mcr-link-code");
+  return null;
+}
+let linkCode = savedCode();
+let resetFor = null;
+
+function shortId(id) {
+  return `Core ID ${id.slice(0, 8)}…${id.slice(-4)}`;
+}
+
+function drawStudios(list) {
+  const ul = $("studio-list");
+  ul.replaceChildren();
+  show("studios-none", list.length === 0);
+  for (const st of list) {
+    const li = document.createElement("li");
+    const info = document.createElement("div");
+    info.className = "grow";
+    const name = document.createElement("p");
+    name.className = "name";
+    name.textContent = st.studio;
+    const meta = document.createElement("p");
+    meta.className = "meta mono";
+    const since = new Date(st.linked_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    meta.textContent = `${shortId(st.core_id)} · linked ${since}`;
+    meta.title = st.core_id;
+    info.append(name, meta);
+    const file = document.createElement("button");
+    file.className = "btn";
+    file.type = "button";
+    file.textContent = "Reset file";
+    file.onclick = () => {
+      resetFor = st;
+      $("resetfile-name").textContent = st.studio;
+      show("resetfile", true);
+      $("resetfile").password.focus();
+    };
+    const unlink = document.createElement("button");
+    unlink.className = "link";
+    unlink.type = "button";
+    unlink.textContent = "Unlink";
+    unlink.onclick = async () => {
+      if (!confirm(`Unlink ${st.studio}? The studio keeps working; you just can't get back into it from here until an Owner links it again.`)) return;
+      const r = await call("studio-unlink", { core_id: st.core_id });
+      if (!r.ok) return say("error", r.data.error ?? "That didn't work. Try again.");
+      drawStudios(r.data.studios); say("done", `${st.studio} is unlinked.`);
+    };
+    li.append(info, file, unlink);
+    ul.append(li);
+  }
+}
+
+async function loadStudios() {
+  try {
+    const r = await call("studios");
+    if (r.ok) drawStudios(r.data.studios);
+  } catch { /* the list stays as it was */ }
+}
+
+async function showApproval(signedInNow) {
+  if (!linkCode) return;
+  show("approve", true);
+  $("approve-title").textContent = `Code ${linkCode}`;
+  $("approve-meta").textContent = "";
+  $("approve-text").textContent = "";
+  show("approve-signin", !signedInNow);
+  show("approve-buttons", false);
+  if (!signedInNow) {
+    $("approve-kind").textContent = "A code from MCR | Manager";
+    return;
+  }
+  const r = await call("studio-request", { code: linkCode });
+  if (!r.ok) {
+    $("approve-text").textContent = r.data.error ?? "That code didn't work.";
+    forgetCode();
+    return;
+  }
+  const q = r.data;
+  const recover = q.purpose === "recover";
+  $("approve-kind").textContent = recover ? "Get back into a studio" : "Link a studio";
+  $("approve-title").textContent = recover ? `Reset an Owner password at ${q.studio}?` : `Link ${q.studio} to your account?`;
+  $("approve-meta").textContent = `${shortId(q.core_id)} · code ${linkCode}`;
+  $("approve-meta").title = q.core_id;
+  $("approve-text").textContent = q.problem ?? (recover
+    ? "MCR | Manager on this studio's Primary Core asked to set a new Owner password. Approve only if you asked for it just now."
+    : "You'll be able to get back into this studio from here if its Owner password is lost. Only its name and Core ID are kept online. Approve only if you started this in MCR | Manager just now.");
+  show("approve-buttons", !q.problem);
+}
+
+function forgetCode() {
+  linkCode = null;
+  localStorage.removeItem("mcr-link-code");
+}
+
+async function answerCode(approve) {
+  $("approve-yes").disabled = $("approve-no").disabled = true;
+  try {
+    const r = await call("studio-answer", { code: linkCode, approve });
+    if (!r.ok) return say("error", r.data.error ?? "That didn't work. Try again.");
+    forgetCode(); show("approve", false);
+    if (!approve) return say("done", "Turned down. Nothing changed. If someone else has your password, change it below.");
+    say("done", r.data.purpose === "recover"
+      ? "Approved. Go back to MCR | Manager to choose the new Owner password."
+      : `Approved. Go back to MCR | Manager to finish linking ${r.data.studio}.`);
+    loadStudios();
+  } catch {
+    say("error", "We couldn't reach the website just now. Check your connection and try again.");
+  } finally {
+    $("approve-yes").disabled = $("approve-no").disabled = false;
+  }
+}
+$("approve-yes").onclick = () => answerCode(true);
+$("approve-no").onclick = () => answerCode(false);
+
+$("resetfile-cancel").onclick = () => { show("resetfile", false); resetFor = null; };
+
 function signedIn(a) {
   show("loading", false); show("out", false); show("reset", false); show("in", true); show("intro", false);
   show("unverified", !a.verified);
+  loadStudios();
+  showApproval(true);
   $("title").textContent = `Hello, ${a.name.split(" ")[0]}.`;
   $("who-name").textContent = a.name;
   const role = a.role === "owner" ? "Owner" : "Administrator";
@@ -108,6 +236,19 @@ on("delete", async (f) => {
   f.reset(); signedOut(); tab(false); say("done", "Your account and everything in it are deleted.");
 });
 
+on("resetfile", async (f) => {
+  const r = await call("studio-reset-file", { core_id: resetFor.core_id, password: f.password.value });
+  if (!r.ok) return say("error", r.data.error ?? "That didn't work. Try again.");
+  const blob = new Blob([JSON.stringify(r.data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `mcr-reset-${resetFor.studio.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "studio"}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  f.reset(); show("resetfile", false);
+  say("done", "Your reset file is downloaded. It works once, for 7 days.");
+});
+
 on("forgot", async (f) => {
   const r = await call("forgot", { email: f.email.value });
   if (!r.ok) return say("error", r.data.error ?? "That didn't work. Try again.");
@@ -146,7 +287,11 @@ $("signout").onclick = async () => {
   const q = new URLSearchParams(location.search);
   const verifyToken = q.get("verify");
   resetToken = q.get("reset");
-  if (verifyToken || resetToken) history.replaceState(null, "", "/account/");
+  if (q.get("code")) {
+    linkCode = q.get("code").toUpperCase().slice(0, 9);
+    localStorage.setItem("mcr-link-code", JSON.stringify({ code: linkCode, at: Date.now() }));
+  }
+  if (verifyToken || resetToken || q.get("code")) history.replaceState(null, "", "/account/");
   if (resetToken) {
     show("loading", false); show("intro", false);
     $("title").textContent = "Choose a new password.";

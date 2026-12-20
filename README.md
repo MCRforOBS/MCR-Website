@@ -34,6 +34,14 @@ Eastern North America. Accounts can be read in Cloudflare: Storage &
 databases, D1, the database, table `accounts`. Like the beta
 sign-up it has a switch, `"ACCOUNTS"`: off on the live site, on in previews.
 
+Linked studios (`src/studio.js`): MCR | Manager on a studio's Primary
+Core asks `/api/core/start` for a short code, the Owner approves it on
+`/account/?code=…`, and Manager collects the answer (same `ACCOUNTS`
+switch). Only the Core ID, the studio's name and a link secret Manager
+made are kept. If the Owner password is lost, recovery comes back as a
+15-minute grant signed with that secret, or as a 7-day reset file for
+studios that stay offline; Manager checks both. Either side can unlink.
+
 Email goes through Resend (`src/email.js`) from `account@mcrsuite.app`:
 a link to confirm the address after sign-up (works 2 days) and a link to
 reset a password (1 hour, once). Links are single-use and kept only as
