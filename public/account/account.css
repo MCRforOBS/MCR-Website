@@ -14,7 +14,11 @@
 .account .danger { border-color: #4a2a30; }
 .btn.bad { background: #342126; border-color: #ff7a70; color: #ffe6e3; }
 .btn.bad:hover { background: #4a2a30; }
+.account .actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.account .actions .link { color: var(--muted); font-size: 14.5px; }
+.account .unverified { align-items: center; }
+.account .unverified p { flex: 1; }
 .account input:disabled { opacity: .7; cursor: not-allowed; }
 @media (max-width: 720px) {
-  .account .who { flex-direction: column; align-items: flex-start; padding: 18px 16px; }
+  .account .who, .account .unverified { flex-direction: column; align-items: flex-start; padding: 18px 16px; }
 }

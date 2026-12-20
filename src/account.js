@@ -7,9 +7,13 @@
 //   hash of the cookie's random token. Nothing here is ever logged.
 // - Deleting an account deletes everything we hold about it at once.
 // - No marketing email. Product-update email is a choice (off by default).
+// - Email (src/email.js, Resend): confirming the address and resetting a
+//   password, by single-use links whose tokens are kept only as hashes.
 //
-// Not yet: email checks and password reset by email (needs an email
-// service), linking a Core, Google / Microsoft / GitHub sign-in.
+// Not yet: changing the email address, linking a Core, Google / Microsoft /
+// GitHub sign-in.
+
+import { emailReady, resetEmail, sendEmail, verifyEmail } from "./email.js";
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS accounts (
@@ -35,7 +39,17 @@ const SCHEMA = [
     failures INTEGER NOT NULL,
     locked_until INTEGER NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS tokens (
+    token_hash TEXT PRIMARY KEY,
+    account_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS tokens_account ON tokens (account_id, kind)`,
 ];
+/** Columns added after the first version; adding one that is there fails harmlessly. */
+const ADDED = ["ALTER TABLE accounts ADD COLUMN verified INTEGER NOT NULL DEFAULT 0"];
 
 const ROLES = ["owner", "admin"];
 const LIMITS = { name: 100, email: 254, org: 150 };
@@ -45,6 +59,10 @@ const PASSWORD_MAX = 200;
 const ROUNDS = 100_000;
 const SESSION_DAYS = 30;
 const COOKIE = "mcr_session";
+/** How long emailed links work, and how many of each kind an hour. */
+const VERIFY_SECONDS = 2 * 86400;
+const RESET_SECONDS = 3600;
+const EMAILS_PER_HOUR = 3;
 /** Wrong passwords before an account waits, and for how long. */
 const MAX_FAILURES = 5;
 const LOCK_SECONDS = 15 * 60;
@@ -66,6 +84,7 @@ export async function handleAccount(request, env, url) {
   try {
     if (!ready) {
       for (const sql of SCHEMA) await env.ACCOUNTS_DB.prepare(sql).run();
+      for (const sql of ADDED) await env.ACCOUNTS_DB.prepare(sql).run().catch(() => {});
       ready = true;
     }
     const action = url.pathname.slice("/api/account/".length);
@@ -79,7 +98,15 @@ export async function handleAccount(request, env, url) {
     if (!body || typeof body !== "object") return reply(400, { error: "Use the form on this site." });
     switch (action) {
       case "signup":
-        return signUp(db, body, url);
+        return signUp(db, env, body, url);
+      case "verify":
+        return verify(db, body);
+      case "resend":
+        return resend(request, db, env, url);
+      case "forgot":
+        return forgot(db, env, body, url);
+      case "reset":
+        return resetPassword(db, body, url);
       case "signin":
         return signIn(db, body, url);
       case "signout":
@@ -100,7 +127,7 @@ export async function handleAccount(request, env, url) {
 
 // ---- Actions ----
 
-async function signUp(db, body, url) {
+async function signUp(db, env, body, url) {
   const name = text(body.name, LIMITS.name);
   const email = text(body.email, LIMITS.email).toLowerCase();
   const org = text(body.org, LIMITS.org) || null;
@@ -125,7 +152,55 @@ async function signUp(db, body, url) {
     )
     .bind(id, email, name, role, org, body.school === true ? 1 : 0, body.updates === true ? 1 : 0, await hashPassword(password), now)
     .run();
-  return startSession(db, id, url, 201);
+  // The account works either way; the page says whether the email went.
+  const sent = await sendLink(db, env, url, { id, email, name }, "verify");
+  return startSession(db, id, url, 201, { email_sent: sent === "sent" });
+}
+
+async function verify(db, body) {
+  const row = await useToken(db, body.token, "verify");
+  if (!row) return reply(400, { error: "That confirmation link has expired or was already used. Sign in to get a new one." });
+  await db.prepare("UPDATE accounts SET verified = 1 WHERE id = ?1").bind(row.account_id).run();
+  return reply(200, { verified: true });
+}
+
+async function resend(request, db, env, url) {
+  const account = await signedIn(request, db);
+  if (!account) return reply(401, { error: "Sign in first." });
+  if (account.verified) return reply(200, { verified: true });
+  const sent = await sendLink(db, env, url, account, "verify");
+  if (sent === "busy") return reply(429, { error: "We've sent a few already. Check your spam folder, or try again in an hour." });
+  if (sent !== "sent") return reply(503, { error: noEmail(env) });
+  return reply(200, { sent: true });
+}
+
+async function forgot(db, env, body, url) {
+  if (!emailReady(env)) return reply(503, { error: noEmail(env) });
+  const email = text(body.email, LIMITS.email).toLowerCase();
+  if (!validEmail(email)) return reply(400, { error: "Type a valid email address." });
+  const account = await db.prepare("SELECT id, email, name FROM accounts WHERE email = ?1").bind(email).first();
+  // The same answer whether or not there's an account, so this can't be
+  // used to find out who has one.
+  if (account) await sendLink(db, env, url, account, "reset");
+  return reply(200, { sent: true });
+}
+
+async function resetPassword(db, body, url) {
+  const password = typeof body.password === "string" ? body.password : "";
+  const weak = passwordProblem(password);
+  if (weak) return reply(400, { error: weak });
+  const row = await useToken(db, body.token, "reset");
+  if (!row) return reply(400, { error: "That reset link has expired or was already used. Ask for a new one." });
+  // Opening the emailed link also proves the address is theirs.
+  await db.batch([
+    db.prepare("UPDATE accounts SET password = ?2, verified = 1, updated_at = ?3 WHERE id = ?1")
+      .bind(row.account_id, await hashPassword(password), new Date().toISOString()),
+    db.prepare("DELETE FROM sessions WHERE account_id = ?1").bind(row.account_id),
+    db.prepare("DELETE FROM tokens WHERE account_id = ?1 AND kind = 'reset'").bind(row.account_id),
+  ]);
+  const account = await db.prepare("SELECT email FROM accounts WHERE id = ?1").bind(row.account_id).first();
+  if (account) await db.prepare("DELETE FROM attempts WHERE email = ?1").bind(account.email).run();
+  return startSession(db, row.account_id, url, 200);
 }
 
 async function signIn(db, body, url) {
@@ -218,6 +293,7 @@ async function deleteAccount(request, db, body, url) {
   // Everything we hold about the account goes, at once.
   await db.batch([
     db.prepare("DELETE FROM sessions WHERE account_id = ?1").bind(account.id),
+    db.prepare("DELETE FROM tokens WHERE account_id = ?1").bind(account.id),
     db.prepare("DELETE FROM attempts WHERE email = ?1").bind(account.email),
     db.prepare("DELETE FROM accounts WHERE id = ?1").bind(account.id),
   ]);
@@ -248,7 +324,48 @@ async function exportAll(request, db) {
 
 // ---- Sessions ----
 
-async function startSession(db, accountId, url, status) {
+// ---- Emailed links ----
+
+/** Makes a single-use link and emails it: "sent", "busy" (too many lately) or "off". */
+async function sendLink(db, env, url, account, kind) {
+  if (!emailReady(env)) return "off";
+  const now = Math.floor(Date.now() / 1000);
+  const recent = await db
+    .prepare("SELECT COUNT(*) AS n FROM tokens WHERE account_id = ?1 AND kind = ?2 AND created_at > ?3")
+    .bind(account.id, kind, now - 3600)
+    .first();
+  if ((recent?.n ?? 0) >= EMAILS_PER_HOUR) return "busy";
+  const token = base64url(crypto.getRandomValues(new Uint8Array(32)));
+  const life = kind === "reset" ? RESET_SECONDS : VERIFY_SECONDS;
+  await db.batch([
+    db.prepare("DELETE FROM tokens WHERE expires_at < ?1").bind(now),
+    db.prepare("INSERT INTO tokens (token_hash, account_id, kind, created_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5)")
+      .bind(await sha256(token), account.id, kind, now, now + life),
+  ]);
+  const link = `${url.origin}/account/?${kind}=${token}`;
+  const mail = kind === "reset" ? resetEmail(account.name, link) : verifyEmail(account.name, link);
+  return (await sendEmail(env, { to: account.email, ...mail })) ? "sent" : "off";
+}
+
+/** Checks a link's token and uses it up. */
+async function useToken(db, token, kind) {
+  if (typeof token !== "string" || token.length < 20 || token.length > 100) return null;
+  const hash = await sha256(token);
+  const row = await db
+    .prepare("SELECT account_id FROM tokens WHERE token_hash = ?1 AND kind = ?2 AND expires_at > ?3")
+    .bind(hash, kind, Math.floor(Date.now() / 1000))
+    .first();
+  if (row) await db.prepare("DELETE FROM tokens WHERE token_hash = ?1").bind(hash).run();
+  return row ?? null;
+}
+
+function noEmail(env) {
+  return emailReady(env)
+    ? "We couldn't send the email just now. Try again in a few minutes."
+    : "Email isn't set up on this site yet.";
+}
+
+async function startSession(db, accountId, url, status, extra = {}) {
   const token = base64url(crypto.getRandomValues(new Uint8Array(32)));
   const expires = Math.floor(Date.now() / 1000) + SESSION_DAYS * 86400;
   await db.batch([
@@ -257,7 +374,7 @@ async function startSession(db, accountId, url, status) {
   ]);
   const account = await db.prepare("SELECT * FROM accounts WHERE id = ?1").bind(accountId).first();
   const secure = url.protocol === "https:" ? "; Secure" : "";
-  return reply(status, view(account), {
+  return reply(status, { ...view(account), ...extra }, {
     "Set-Cookie": `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${SESSION_DAYS * 86400}${secure}`,
   });
 }
@@ -330,6 +447,7 @@ function view(a) {
     role: a.role,
     org: a.org,
     school: !!a.school,
+    verified: !!a.verified,
     updates: !!a.updates,
     created: a.created_at,
   };

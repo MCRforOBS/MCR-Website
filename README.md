@@ -34,8 +34,17 @@ Eastern North America. Accounts can be read in Cloudflare: Storage &
 databases, D1, the database, table `accounts`. Like the beta
 sign-up it has a switch, `"ACCOUNTS"`: off on the live site, on in previews.
 
-Not yet: email checks and reset by email (needs an email service), linking
-a Core and the reset file, Google / Microsoft / GitHub sign-in.
+Email goes through Resend (`src/email.js`) from `account@mcrsuite.app`:
+a link to confirm the address after sign-up (works 2 days) and a link to
+reset a password (1 hour, once). Links are single-use and kept only as
+hashes; at most 3 of each kind an hour per account. "Forgot password"
+answers the same whether or not the account exists. The Resend key is the
+Cloudflare secret `RESEND_API_KEY` (Worker, Settings, Variables and
+Secrets), never in this repository; without it the pages say email isn't
+set up yet.
+
+Not yet: changing the email address, linking a Core and the reset file,
+Google / Microsoft / GitHub sign-in.
 
 ## Adding screenshots
 Put the pictures in `public/img/screens/<app id>/` (for example

@@ -6,6 +6,7 @@
 <title>Your account | MCR | Master Control Room Suite</title>
 <meta name="description" content="An optional online account for studio Owners and Administrators of MCR | Master Control Room Suite.">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#10151b">
 <link rel="icon" href="/img/mcr-mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
@@ -55,8 +56,16 @@
         <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
         <label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
       </fieldset>
-      <p class="privacy">Forgot your password? Resetting it by email comes once we send email; for now, write to us from the address on your account.</p>
-      <p><button class="btn primary" type="submit">Sign in</button></p>
+      <p class="actions"><button class="btn primary" type="submit">Sign in</button> <button class="link" type="button" id="to-forgot">Forgot your password?</button></p>
+    </form>
+
+    <form class="beta-form bevel" id="forgot" hidden>
+      <fieldset>
+        <legend class="mono">Forgot your password?</legend>
+        <p class="privacy">Type the email on your account and we’ll send a link to choose a new password. It works for 1 hour.</p>
+        <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+      </fieldset>
+      <p class="actions"><button class="btn primary" type="submit">Email me a link</button> <button class="link" type="button" id="back-signin">Back to sign in</button></p>
     </form>
 
     <form class="beta-form bevel" id="signup" role="tabpanel" aria-labelledby="tab-up" hidden>
@@ -91,6 +100,19 @@
     </form>
   </section>
 
+  <!-- Opened from a reset email. -->
+  <form class="beta-form bevel" id="reset" hidden>
+    <fieldset>
+      <legend class="mono">Choose a new password</legend>
+      <div class="row2">
+        <label><span>New password <em>10 characters or more</em></span><input name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></label>
+        <label>Type it again<input name="again" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></label>
+      </div>
+      <p class="privacy">This signs you out everywhere else.</p>
+    </fieldset>
+    <p><button class="btn primary" type="submit">Save my new password</button></p>
+  </form>
+
   <!-- Signed in. -->
   <section id="in" hidden>
     <div class="who bevel">
@@ -100,6 +122,12 @@
         <p class="muted" id="who-meta"></p>
       </div>
       <button class="btn" type="button" id="signout">Sign out</button>
+    </div>
+
+    <div class="msg unverified" id="unverified" hidden>
+      <span class="badge warning">Not confirmed</span>
+      <p>Confirm your email with the link we sent, so we can help you get back in if you lose your password. Can’t find it? Check your spam folder.</p>
+      <button class="btn" type="button" id="resend">Send it again</button>
     </div>
 
     <form class="beta-form bevel" id="details">
