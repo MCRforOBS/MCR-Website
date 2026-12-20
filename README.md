@@ -18,6 +18,24 @@ found"; previews have it on. To open it, change that to `"on"`. Sign-ups
 can be read in Cloudflare: Storage & databases, D1, the database, table
 `signups`.
 
+## Online accounts
+`/account/` is the optional online account for studio Owners and
+Administrators (MCR-Manager `docs/LICENSING.md` §10a): create an account,
+sign in and out, change details and password, download "my data", and
+delete the account (everything goes at once). No marketing email; product
+updates only if ticked. Passwords are kept only as salted PBKDF2 hashes,
+sign-ins as a hash of a random cookie token (HttpOnly, SameSite=Strict, 30
+days); five wrong passwords make that email wait 15 minutes. The code is
+`src/account.js`.
+
+Accounts live in their own D1 databases, bound as `ACCOUNTS_DB`:
+`mcr-accounts` (live) and `mcr-accounts-preview` (previews). Until those are
+added to `wrangler.jsonc` the page says "not set up yet". Like the beta
+sign-up it has a switch, `"ACCOUNTS"`: off on the live site, on in previews.
+
+Not yet: email checks and reset by email (needs an email service), linking
+a Core and the reset file, Google / Microsoft / GitHub sign-in.
+
 ## Adding screenshots
 Put the pictures in `public/img/screens/<app id>/` (for example
 `public/img/screens/omni/matrix.png`) and list each one in that app's `shots`

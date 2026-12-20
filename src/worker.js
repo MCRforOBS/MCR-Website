@@ -1,9 +1,14 @@
-// MCR | Website: the beta sign-up. Everything else is static files in
-// public/, served by Cloudflare without reaching this code.
+// MCR | Website: the beta sign-up and online accounts. Everything else is
+// static files in public/, served by Cloudflare without reaching this code.
 //
-// While BETA_SIGNUP isn't "on", /beta/ and the sign-up address answer
-// "not found", so the page can't be seen on the live site. Sign-ups are
-// kept in the D1 database bound as DB; nothing is logged.
+// Each part has its own switch, and answers "not found" while it isn't "on",
+// so it can't be seen on the live site until the owner says go:
+// - BETA_SIGNUP: /beta/ and /api/beta. Sign-ups go to the D1 database DB.
+// - ACCOUNTS: /account/ and /api/account/*. Accounts go to the D1 database
+//   ACCOUNTS_DB (src/account.js).
+// Nothing is logged.
+
+import { handleAccount } from "./account.js";
 
 const LIMITS = {
   name: 100, email: 254, org: 150, kind: 60, role: 60, computer: 30,
@@ -24,12 +29,21 @@ let ready = false;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (env.BETA_SIGNUP !== "on") return notFound();
-    if (url.pathname === "/api/beta") {
-      if (request.method !== "POST") return new Response("Use the form.", { status: 405, headers: { Allow: "POST" } });
-      return signUp(request, env, url);
+    const path = url.pathname;
+    if (path === "/account" || path.startsWith("/account/") || path.startsWith("/api/account/")) {
+      if (env.ACCOUNTS !== "on") return notFound();
+      if (path.startsWith("/api/")) return handleAccount(request, env, url);
+      return env.ASSETS.fetch(request);
     }
-    if (url.pathname.startsWith("/api/")) return notFound();
+    if (path === "/beta" || path.startsWith("/beta/") || path === "/api/beta") {
+      if (env.BETA_SIGNUP !== "on") return notFound();
+      if (path === "/api/beta") {
+        if (request.method !== "POST") return new Response("Use the form.", { status: 405, headers: { Allow: "POST" } });
+        return signUp(request, env, url);
+      }
+      return env.ASSETS.fetch(request);
+    }
+    if (path.startsWith("/api/")) return notFound();
     return env.ASSETS.fetch(request);
   },
 };

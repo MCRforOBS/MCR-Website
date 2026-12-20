@@ -1,8 +1,12 @@
 // Cloudflare Workers serves the files in public/ as they are (no build step).
-// A small Worker (src/worker.js) handles only the beta sign-up: it keeps
-// sign-ups in a D1 database in the owner's Cloudflare account and hides
-// /beta/ unless BETA_SIGNUP is "on". Live: off until the owner says go.
-// Previews (dev, pull requests) have it on, with their own test database.
+// A small Worker (src/worker.js) handles only the beta sign-up and online
+// accounts. Each keeps its data in its own D1 database in the owner's
+// Cloudflare account and stays hidden unless its switch (BETA_SIGNUP,
+// ACCOUNTS) is "on". Live: off until the owner says go. Previews (dev, pull
+// requests) have them on, with their own test databases.
+// Accounts need the ACCOUNTS_DB databases (mcr-accounts, mcr-accounts-preview)
+// added below once the owner has created them; until then /api/account
+// answers "not set up yet".
 {
   "name": "mcr-website",
   "main": "src/worker.js",
@@ -10,14 +14,14 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/beta", "/beta/*", "/api/*"]
+    "run_worker_first": ["/beta", "/beta/*", "/account", "/account/*", "/api/*"]
   },
-  "vars": { "BETA_SIGNUP": "off" },
+  "vars": { "BETA_SIGNUP": "off", "ACCOUNTS": "off" },
   "d1_databases": [
     { "binding": "DB", "database_name": "mcr-beta", "database_id": "dd1daae4-b326-4fa7-969b-b54e5a734c36" }
   ],
   "previews": {
-    "vars": { "BETA_SIGNUP": "on" },
+    "vars": { "BETA_SIGNUP": "on", "ACCOUNTS": "on" },
     "d1_databases": [
       { "binding": "DB", "database_name": "mcr-beta-preview", "database_id": "b7a72d3c-c646-49c9-9ac3-98f25bf74c04" }
     ]

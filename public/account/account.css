@@ -1,0 +1,20 @@
+/* Your account (/account/). Builds on the beta form styles in /style.css. */
+.account .loading { margin-top: 40px; }
+.account .tabs { display: flex; gap: 0; margin-top: 40px; border-bottom: var(--line) solid var(--border); }
+.account .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 18px; margin-bottom: -1.25px;
+  font: 500 15px/20px Inter, sans-serif; color: var(--dim); cursor: pointer; }
+.account .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--brand); }
+.account .tabs + .beta-form { margin-top: 0; }
+.account .who { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 40px; padding: 22px 28px;
+  background: var(--raised); border: var(--line) solid var(--strong); }
+.account .who .kick { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--dim); }
+.account .who-name { font-size: 22px; font-weight: 600; margin-top: 2px; }
+.account .later ul { margin: 0; padding-left: 20px; color: var(--sec); display: flex; flex-direction: column; gap: 6px; }
+.account .later .legend { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; margin: 0; }
+.account .danger { border-color: #4a2a30; }
+.btn.bad { background: #342126; border-color: #ff7a70; color: #ffe6e3; }
+.btn.bad:hover { background: #4a2a30; }
+.account input:disabled { opacity: .7; cursor: not-allowed; }
+@media (max-width: 720px) {
+  .account .who { flex-direction: column; align-items: flex-start; padding: 18px 16px; }
+}
