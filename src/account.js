@@ -154,7 +154,7 @@ async function signUp(db, env, body, url) {
     .run();
   // The account works either way; the page says whether the email went.
   const sent = await sendLink(db, env, url, { id, email, name }, "verify");
-  return startSession(db, id, url, 201, { email_sent: sent === "sent" });
+  return startSession(db, id, url, 201, { email_sent: sent === "sent", email_ready: emailReady(env) });
 }
 
 async function verify(db, body) {

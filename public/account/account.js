@@ -82,9 +82,9 @@ on("signup", async (f) => {
   });
   if (!r.ok) return say("error", r.data.error ?? "That didn't work. Try again.");
   f.reset(); signedIn(r.data);
-  say("done", r.data.email_sent
-    ? `Your account is ready. We sent a link to ${r.data.email} to confirm your email.`
-    : "Your account is ready.");
+  if (r.data.email_sent) say("done", `Your account is ready. We sent a link to ${r.data.email} to confirm your email.`);
+  else if (r.data.email_ready) say("error", "Your account is ready, but we couldn't send the confirmation email just now. Use Send it again below in a minute.");
+  else say("done", "Your account is ready.");
 });
 
 on("details", async (f) => {
