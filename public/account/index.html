@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your account | MCR | Master Control Room Suite</title>
+<meta name="description" content="An optional online account for studio Owners and Administrators of MCR | Master Control Room Suite.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#10151b">
+<link rel="icon" href="/img/mcr-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/account/account.css">
+<script type="module" src="/account/account.js"></script>
+</head>
+<body>
+<header class="top">
+  <a href="/" class="brand"><img src="/img/mcr-wordmark.svg" alt="MCR" width="104" height="43"></a>
+  <nav aria-label="Sections">
+    <a href="/#apps">Apps</a>
+    <a href="/#how">How it works</a>
+    <a href="/help/">Help</a>
+    <a href="/account/" aria-current="page">Account</a>
+  </nav>
+  <span class="badge idle">In development</span>
+</header>
+
+<main class="beta account">
+  <section class="beta-intro">
+    <p class="kicker">Your account</p>
+    <h1 id="title">An account for studio Owners and Administrators.</h1>
+    <p class="lede" id="intro">You don’t need one to use MCR: Community works without signing in anywhere, and your crew’s accounts stay in your studio. An online account is for Owners and Administrators who want a way back in if they lose their studio password.</p>
+  </section>
+
+  <div class="msg bad" id="error" role="alert" hidden>
+    <span class="badge failed">Not done</span>
+    <p id="error-text"></p>
+  </div>
+  <div class="msg ok" id="done" role="status" hidden>
+    <span class="badge ready">Saved</span>
+    <p id="done-text"></p>
+  </div>
+
+  <p class="loading muted" id="loading">Checking whether you’re signed in…</p>
+
+  <!-- Signed out: sign in or create an account. -->
+  <section id="out" hidden>
+    <div class="tabs" role="tablist" aria-label="Sign in or create an account">
+      <button type="button" role="tab" id="tab-in" aria-selected="true" aria-controls="signin">Sign in</button>
+      <button type="button" role="tab" id="tab-up" aria-selected="false" aria-controls="signup">Create an account</button>
+    </div>
+
+    <form class="beta-form bevel" id="signin" role="tabpanel" aria-labelledby="tab-in">
+      <fieldset>
+        <legend class="mono">Sign in</legend>
+        <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+      </fieldset>
+      <p class="actions"><button class="btn primary" type="submit">Sign in</button> <button class="link" type="button" id="to-forgot">Forgot your password?</button></p>
+    </form>
+
+    <form class="beta-form bevel" id="forgot" hidden>
+      <fieldset>
+        <legend class="mono">Forgot your password?</legend>
+        <p class="privacy">Type the email on your account and we’ll send a link to choose a new password. It works for 1 hour.</p>
+        <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+      </fieldset>
+      <p class="actions"><button class="btn primary" type="submit">Email me a link</button> <button class="link" type="button" id="back-signin">Back to sign in</button></p>
+    </form>
+
+    <form class="beta-form bevel" id="signup" role="tabpanel" aria-labelledby="tab-up" hidden>
+      <fieldset>
+        <legend class="mono">About you</legend>
+        <div class="row2">
+          <label><span>Name <em>Required</em></span><input name="name" autocomplete="name" required maxlength="100"></label>
+          <label><span>Email <em>Required</em></span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+        </div>
+        <div class="radio-row" role="group" aria-label="Your role in your studio">
+          <span class="label">Your role in your studio</span>
+          <label class="check"><input type="radio" name="role" value="owner" required> Owner</label>
+          <label class="check"><input type="radio" name="role" value="admin"> Administrator</label>
+        </div>
+        <label>School, church or organization<input name="org" autocomplete="organization" maxlength="150"></label>
+        <label class="check"><input type="checkbox" name="school"> This is a school. Students are never kept online: only a random number and their roles, never names.</label>
+      </fieldset>
+      <fieldset>
+        <legend class="mono">Password</legend>
+        <div class="row2">
+          <label><span>Password <em>10 characters or more</em></span><input name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></label>
+          <label>Type it again<input name="again" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="mono">Email from us</legend>
+        <p class="privacy">We never sign you up for marketing. We’ll email you about your account only (like a password reset).</p>
+        <label class="check"><input type="checkbox" name="updates"> Also email me about new MCR versions</label>
+        <label class="check"><input type="checkbox" name="agree" required> I understand that MCR keeps my name, email, organization and choices above, and that deleting my account deletes all of it straight away.</label>
+      </fieldset>
+      <p><button class="btn primary" type="submit">Create my account</button></p>
+    </form>
+  </section>
+
+  <!-- Opened from a reset email. -->
+  <form class="beta-form bevel" id="reset" hidden>
+    <fieldset>
+      <legend class="mono">Choose a new password</legend>
+      <div class="row2">
+        <label><span>New password <em>10 characters or more</em></span><input name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></label>
+        <label>Type it again<input name="again" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></label>
+      </div>
+      <p class="privacy">This signs you out everywhere else.</p>
+    </fieldset>
+    <p><button class="btn primary" type="submit">Save my new password</button></p>
+  </form>
+
+  <!-- Signed in. -->
+  <section id="in" hidden>
+    <div class="who bevel">
+      <div>
+        <p class="mono kick">Signed in as</p>
+        <p class="who-name" id="who-name"></p>
+        <p class="muted" id="who-meta"></p>
+      </div>
+      <button class="btn" type="button" id="signout">Sign out</button>
+    </div>
+
+    <div class="msg unverified" id="unverified" hidden>
+      <span class="badge warning">Not confirmed</span>
+      <p>Confirm your email with the link we sent, so we can help you get back in if you lose your password. Can’t find it? Check your spam folder.</p>
+      <button class="btn" type="button" id="resend">Send it again</button>
+    </div>
+
+    <form class="beta-form bevel" id="details">
+      <fieldset>
+        <legend class="mono">Your details</legend>
+        <div class="row2">
+          <label>Name<input name="name" autocomplete="name" required maxlength="100"></label>
+          <label>Email<input name="email" type="email" disabled title="Changing your email comes once we send email to check the new one."></label>
+        </div>
+        <div class="radio-row" role="group" aria-label="Your role in your studio">
+          <span class="label">Your role in your studio</span>
+          <label class="check"><input type="radio" name="role" value="owner"> Owner</label>
+          <label class="check"><input type="radio" name="role" value="admin"> Administrator</label>
+        </div>
+        <label>School, church or organization<input name="org" autocomplete="organization" maxlength="150"></label>
+        <label class="check"><input type="checkbox" name="school"> This is a school (students are never kept online)</label>
+        <label class="check"><input type="checkbox" name="updates"> Email me about new MCR versions</label>
+      </fieldset>
+      <p><button class="btn primary" type="submit">Save</button></p>
+    </form>
+
+    <form class="beta-form bevel" id="password">
+      <fieldset>
+        <legend class="mono">Change password</legend>
+        <label>Current password<input name="current" type="password" autocomplete="current-password" required maxlength="200"></label>
+        <div class="row2">
+          <label><span>New password <em>10 characters or more</em></span><input name="next" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></label>
+          <label>Type it again<input name="again" type="password" autocomplete="new-password" required minlength="10" maxlength="200"></label>
+        </div>
+        <p class="privacy">Changing it signs you out everywhere else.</p>
+      </fieldset>
+      <p><button class="btn" type="submit">Change password</button></p>
+    </form>
+
+    <section class="beta-form bevel later">
+      <p class="mono legend">Coming later</p>
+      <ul>
+        <li>Link your studio’s Primary Core, so you can get back in if you lose its Owner password.</li>
+        <li>A reset file for studios that never go online.</li>
+        <li>Sign in with Google, Microsoft or GitHub.</li>
+      </ul>
+    </section>
+
+    <form class="beta-form bevel danger" id="delete">
+      <fieldset>
+        <legend class="mono">Your data</legend>
+        <p class="privacy">Download a copy of everything we keep about you, or delete your account. Deleting removes everything at once and can’t be undone. Your studio keeps working as before.</p>
+        <p><a class="btn" href="/api/account/export" download>Download my data</a></p>
+        <label>Type your password to delete your account<input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+        <label class="check"><input type="checkbox" name="sure" required> Yes, delete my account and everything in it</label>
+      </fieldset>
+      <p><button class="btn bad" type="submit">Delete my account</button></p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <img src="/img/mcr-mark.svg" alt="" width="26" height="24">
+  <p>MCR | Master Control Room Suite is not affiliated with OBS Studio.</p>
+  <p class="mono">MCRSUITE.APP / © 2026</p>
+</footer>
+</body>
+</html>
