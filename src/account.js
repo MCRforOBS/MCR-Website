@@ -344,7 +344,9 @@ async function sendLink(db, env, url, account, kind) {
   ]);
   const link = `${url.origin}/account/?${kind}=${token}`;
   const mail = kind === "reset" ? resetEmail(account.name, link) : verifyEmail(account.name, link);
-  return (await sendEmail(env, { to: account.email, ...mail })) ? "sent" : "off";
+  // The link's own hash names the email, so a retry never sends it twice.
+  const key = `${kind}-${(await sha256(token)).slice(0, 32)}`;
+  return (await sendEmail(env, { to: account.email, ...mail, key })) ? "sent" : "off";
 }
 
 /** Checks a link's token and uses it up. */

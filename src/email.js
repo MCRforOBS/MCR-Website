@@ -6,19 +6,27 @@
 
 const FROM = "MCR | Master Control Room Suite <account@mcrsuite.app>";
 
-/** Sends one email. Returns true when Resend took it. */
-export async function sendEmail(env, { to, subject, text, html }) {
+/**
+ * Sends one email. Returns true when Resend took it. `key` makes a retry
+ * of the same email count once (Resend idempotency keys). Network errors,
+ * 429 and 5xx are tried again twice, a moment apart; other refusals aren't.
+ */
+export async function sendEmail(env, { to, subject, text, html, key }) {
   if (!env.RESEND_API_KEY) return false;
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: env.EMAIL_FROM || FROM, to: [to], subject, text, html }),
-    });
-    return res.ok;
-  } catch {
-    return false;
+  const headers = { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" };
+  if (key) headers["Idempotency-Key"] = key;
+  const body = JSON.stringify({ from: env.EMAIL_FROM || FROM, to: [to], subject, text, html });
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 400 * attempt));
+    try {
+      const res = await fetch("https://api.resend.com/emails", { method: "POST", headers, body });
+      if (res.ok) return true;
+      if (res.status !== 429 && res.status < 500) return false;
+    } catch {
+      // try again
+    }
   }
+  return false;
 }
 
 export function emailReady(env) {
