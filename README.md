@@ -29,8 +29,9 @@ days); five wrong passwords make that email wait 15 minutes. The code is
 `src/account.js`.
 
 Accounts live in their own D1 databases, bound as `ACCOUNTS_DB`:
-`mcr-accounts` (live) and `mcr-accounts-preview` (previews). Until those are
-added to `wrangler.jsonc` the page says "not set up yet". Like the beta
+`mcr-accounts` (live) and `mcr-accounts-preview` (previews), both in
+Eastern North America. Accounts can be read in Cloudflare: Storage &
+databases, D1, the database, table `accounts`. Like the beta
 sign-up it has a switch, `"ACCOUNTS"`: off on the live site, on in previews.
 
 Not yet: email checks and reset by email (needs an email service), linking
