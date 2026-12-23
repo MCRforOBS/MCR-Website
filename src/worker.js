@@ -7,11 +7,12 @@
 // - ACCOUNTS: /account/ and /api/account/*. Accounts go to the D1 database
 //   ACCOUNTS_DB (src/account.js). MCR | Manager links studios through
 //   /api/core/* and signs people in through /api/computer/* under the
-//   same switch (src/studio.js, src/org.js).
+//   same switch (src/studio.js, src/org.js). SIGNUP "open" lets anyone make
+//   an account; anything else takes an invite code or an invitation.
 // Nothing is logged.
 
 import { handleComputer } from "./org.js";
-import { handleAccount } from "./account.js";
+import { handleAccount, signupOpen } from "./account.js";
 import { handleCore } from "./studio.js";
 
 const LIMITS = {
@@ -36,7 +37,7 @@ export default {
     const path = url.pathname;
     // What this site offers, for the links in the page header.
     if (path === "/api/site") {
-      return Response.json({ accounts: env.ACCOUNTS === "on" }, { headers: { "Cache-Control": "public, max-age=300" } });
+      return Response.json({ accounts: env.ACCOUNTS === "on", signup: signupOpen(env) ? "open" : "code" }, { headers: { "Cache-Control": "public, max-age=300" } });
     }
     if (path.startsWith("/api/core/")) {
       if (env.ACCOUNTS !== "on") return notFound();

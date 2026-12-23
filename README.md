@@ -32,7 +32,12 @@ Accounts live in their own D1 databases, bound as `ACCOUNTS_DB`:
 `mcr-accounts` (live) and `mcr-accounts-preview` (previews), both in
 Eastern North America. Accounts can be read in Cloudflare: Storage &
 databases, D1, the database, table `accounts`. Like the beta
-sign-up it has a switch, `"ACCOUNTS"`: off on the live site, on in previews.
+sign-up it has a switch, `"ACCOUNTS"`, on everywhere now. `"SIGNUP"` says who may make one: `"open"` (previews) is
+anyone; otherwise (live, owner 2026-12-23) it takes an emailed invitation to
+an organization, or the invite code kept as the Cloudflare secret
+`SIGNUP_CODE` (10 characters or more; without it only invitations work).
+Ten wrong codes an hour per address, then it waits. Open it to everyone only
+once the privacy policy and terms are up.
 
 Linked studios (`src/studio.js`): MCR | Manager on a studio's Primary
 Core asks `/api/core/start` for a short code, the Owner approves it on

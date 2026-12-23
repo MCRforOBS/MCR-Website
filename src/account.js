@@ -54,6 +54,9 @@ const SCHEMA = [
     expires_at INTEGER NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS tokens_account ON tokens (account_id, kind)`,
+  // Wrong invite codes lately, by a hash of the address trying (salted by
+  // the day, gone within the hour).
+  `CREATE TABLE IF NOT EXISTS signup_tries (who TEXT NOT NULL, at INTEGER NOT NULL)`,
 ];
 /** Columns added after the first version; adding one that is there fails harmlessly. */
 const ADDED = [
@@ -121,7 +124,7 @@ export async function handleAccount(request, env, url) {
     if (orgReply) return orgReply;
     switch (action) {
       case "signup":
-        return signUp(db, env, body, url);
+        return signUp(request, db, env, body, url);
       case "verify":
         return verify(db, body);
       case "invite-look":
@@ -152,7 +155,28 @@ export async function handleAccount(request, env, url) {
 
 // ---- Actions ----
 
-async function signUp(db, env, body, url) {
+/** Anyone may sign up only where SIGNUP is "open"; otherwise it takes the
+ * invite code (the Cloudflare secret SIGNUP_CODE) or an emailed invitation. */
+export const signupOpen = (env) => env.SIGNUP === "open";
+const CODE_MIN = 10;
+const TRIES_PER_HOUR = 10;
+
+/** What's wrong with the invite code, if anything. */
+async function codeProblem(request, db, env, typed) {
+  const code = (env.SIGNUP_CODE ?? "").trim().toLowerCase();
+  if (code.length < CODE_MIN) return reply(403, { error: "New accounts are by invitation only right now. Open the link in your invitation email." });
+  const t = Math.floor(Date.now() / 1000);
+  const who = await sha256(`${Math.floor(t / 86400)}|${request.headers.get("CF-Connecting-IP") ?? ""}`);
+  await db.prepare("DELETE FROM signup_tries WHERE at < ?1").bind(t - 3600).run();
+  const recent = await db.prepare("SELECT COUNT(*) AS n FROM signup_tries WHERE who = ?1").bind(who).first();
+  if ((recent?.n ?? 0) >= TRIES_PER_HOUR) return reply(429, { error: "Too many wrong codes. Try again in an hour." });
+  const given = text(typed, 100).toLowerCase();
+  if (given && (await sha256(given)) === (await sha256(code))) return null;
+  if (given) await db.prepare("INSERT INTO signup_tries (who, at) VALUES (?1, ?2)").bind(who, t).run();
+  return reply(403, { error: given ? "That invite code isn't right." : "Type your invite code." });
+}
+
+async function signUp(request, db, env, body, url) {
   const name = text(body.name, LIMITS.name);
   const email = text(body.email, LIMITS.email).toLowerCase();
   const org = text(body.org, LIMITS.org) || null;
@@ -161,6 +185,10 @@ async function signUp(db, env, body, url) {
   const invited = await inviteByToken(db, body.invite);
   const proven = !!invited && invited.email.toLowerCase() === email;
   if (invited && !proven) return reply(400, { error: "Use the email address the invitation was sent to." });
+  if (!proven && !signupOpen(env)) {
+    const problem = await codeProblem(request, db, env, body.signup_code);
+    if (problem) return problem;
+  }
   if (proven && body.not_student !== true) {
     return reply(400, { error: "Online accounts aren't for students yet. Tick the box to say you aren't one." });
   }
