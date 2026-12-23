@@ -33,5 +33,6 @@ Suite-wide decisions live in the MCR-Manager repo (`docs/DESIGN.md`, §13.1
 - Merge pull requests with a merge commit (not squash).
 
 ## Checks
+- `node --test` (accounts, organizations, signing in to Manager).
 - Open `public/index.html` in a browser at desktop and phone widths; no console
   errors, no missing files.

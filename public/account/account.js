@@ -1,4 +1,6 @@
 // Your account (/account/): talks to /api/account/* (src/account.js).
+import { inviteInHand, loadOrgs, openInvite, setUp, showComputer, takeCode, useInvite } from "./orgs.js";
+
 const $ = (id) => document.getElementById(id);
 const show = (id, on) => ($(id).hidden = !on);
 
@@ -21,8 +23,9 @@ async function call(path, body) {
 function signedOut() {
   show("loading", false); show("in", false); show("reset", false); show("out", true);
   showApproval(false);
-  $("title").textContent = "An account for studio Owners and Administrators.";
-  show("intro", true);
+  showComputer(false);
+  $("title").textContent = "Your MCR account.";
+  show("intro", !inviteInHand());
 }
 
 // ---- Studios linked through MCR | Manager ----
@@ -150,19 +153,44 @@ $("approve-no").onclick = () => answerCode(false);
 
 $("resetfile-cancel").onclick = () => { show("resetfile", false); resetFor = null; };
 
-function signedIn(a) {
+let account = null;
+setUp({ call, say, signedOut, me: () => account });
+
+async function signedIn(a) {
+  account = a;
   show("loading", false); show("out", false); show("reset", false); show("in", true); show("intro", false);
   show("unverified", !a.verified);
+  show("studios", a.role !== "member");
+  show("org-new", a.role !== "member");
+  show("details-role", a.role !== "member");
+  show("invited", false);
   loadStudios();
   showApproval(true);
   $("title").textContent = `Hello, ${a.name.split(" ")[0]}.`;
   $("who-name").textContent = a.name;
-  const role = a.role === "owner" ? "Owner" : "Administrator";
+  const role = { owner: "Owner", admin: "Administrator" }[a.role];
   const since = new Date(a.created).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-  $("who-meta").textContent = `${a.email} · ${role}${a.org ? ` at ${a.org}` : ""} · since ${since}`;
+  $("who-meta").textContent = [a.email, a.number && `User ID ${a.number}`, role && `${role}${a.org ? ` at ${a.org}` : ""}`, `since ${since}`].filter(Boolean).join(" · ");
   const f = $("details");
   f.name.value = a.name; f.email.value = a.email; f.org.value = a.org ?? "";
   f.role.value = a.role; f.school.checked = a.school; f.updates.checked = a.updates;
+  await loadOrgs();
+  await useInvite();
+  showComputer(true);
+}
+
+/** Opened from an invitation: the sign-up form asks only what's needed. */
+function invitedForm(inv) {
+  $("invited-title").textContent = `You're invited to ${inv.org}.`;
+  show("invited", true);
+  const f = $("signup");
+  f.email.value = inv.email;
+  f.email.readOnly = true;
+  $("signin").email.value = inv.email;
+  show("signup-role", false);
+  for (const r of f.querySelectorAll('[name="role"]')) r.required = false;
+  show("signup-student", true);
+  f.not_student.required = true;
 }
 
 function busy(form, on) {
@@ -207,6 +235,7 @@ on("signup", async (f) => {
   const r = await call("signup", {
     name: f.name.value, email: f.email.value, role: f.role.value, org: f.org.value,
     school: f.school.checked, updates: f.updates.checked, password: f.password.value, agree: f.agree.checked,
+    invite: inviteInHand() ?? undefined, not_student: f.not_student.checked,
   });
   if (!r.ok) return say("error", r.data.error ?? "That didn't work. Try again.");
   f.reset(); signedIn(r.data);
@@ -291,7 +320,9 @@ $("signout").onclick = async () => {
     linkCode = q.get("code").toUpperCase().slice(0, 9);
     localStorage.setItem("mcr-link-code", JSON.stringify({ code: linkCode, at: Date.now() }));
   }
-  if (verifyToken || resetToken || q.get("code")) history.replaceState(null, "", "/account/");
+  takeCode(q.get("computer"));
+  const inviteToken = q.get("invite");
+  if (verifyToken || resetToken || inviteToken || q.get("code") || q.get("computer")) history.replaceState(null, "", "/account/");
   if (resetToken) {
     show("loading", false); show("intro", false);
     $("title").textContent = "Choose a new password.";
@@ -299,6 +330,14 @@ $("signout").onclick = async () => {
     return;
   }
   let note = null;
+  let invited = null;
+  if (inviteToken) {
+    try {
+      const inv = await openInvite(inviteToken);
+      if (inv.error) note = ["error", inv.error];
+      else invited = inv;
+    } catch { /* the check below says the site can't be reached */ }
+  }
   if (verifyToken) {
     try {
       const v = await call("verify", { token: verifyToken });
@@ -313,6 +352,7 @@ $("signout").onclick = async () => {
       return say("error", r.data.error ?? "Accounts aren't set up on this site yet.");
     }
     signedOut();
+    if (invited) { invitedForm(invited); tab(true); }
     if (note) say(...note);
   } catch {
     signedOut();

@@ -57,6 +57,18 @@ export function resetEmail(name, link) {
   });
 }
 
+/** The email that invites someone to an organization. */
+export function inviteEmail(from, org, roles, link) {
+  return message({
+    subject: `${from} invited you to ${org}`.replace(/[\r\n]+/g, " ").slice(0, 150),
+    hello: "there",
+    lines: [`${from} invited you to join ${org} on MCR | Master Control Room Suite.`, `Your roles there: ${roles}.`],
+    button: "See the invitation",
+    link,
+    after: "This invitation works for 14 days and only for this email address. If you don't know who sent it, ignore this email and nothing happens.",
+  });
+}
+
 function message({ subject, hello, lines, button, link, after }) {
   const first = hello.split(" ")[0];
   const text = [`Hi ${first},`, "", ...lines, "", `${button}: ${link}`, "", after, "", "MCR | Master Control Room Suite", "mcrsuite.app"].join("\n");

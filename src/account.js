@@ -1,5 +1,6 @@
-// MCR | Website: online accounts for studio Owners and Administrators
-// (MCR-Manager docs/LICENSING.md §10a, owner 2026-12-20).
+// MCR | Website: online accounts for studio Owners, Administrators and the
+// people they invite (MCR-Manager docs/LICENSING.md §10a and DESIGN.md
+// §10.5; owner 2026-12-20 and 2026-12-23). Students never have one.
 //
 // - Optional: MCR works without one. Crew accounts stay in each studio.
 // - Kept in the D1 database bound as ACCOUNTS_DB, apart from beta sign-ups.
@@ -12,10 +13,12 @@
 //
 // - Linking a studio's Primary Core and getting back in through it:
 //   src/studio.js.
+// - Organizations, invitations and signing in to Manager: src/org.js.
 //
 // Not yet: changing the email address, Google / Microsoft / GitHub sign-in.
 
 import { emailReady, resetEmail, sendEmail, verifyEmail } from "./email.js";
+import { forgetOrgs, handleOrgAccount, inviteByToken, newNumber, orgList, orgsInTheWay } from "./org.js";
 import { forgetStudios, handleStudioAccount, studioList } from "./studio.js";
 
 const SCHEMA = [
@@ -52,9 +55,15 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS tokens_account ON tokens (account_id, kind)`,
 ];
 /** Columns added after the first version; adding one that is there fails harmlessly. */
-const ADDED = ["ALTER TABLE accounts ADD COLUMN verified INTEGER NOT NULL DEFAULT 0"];
+const ADDED = [
+  "ALTER TABLE accounts ADD COLUMN verified INTEGER NOT NULL DEFAULT 0",
+  "ALTER TABLE accounts ADD COLUMN number TEXT",
+  "CREATE UNIQUE INDEX IF NOT EXISTS accounts_number ON accounts (number)",
+];
 
 const ROLES = ["owner", "admin"];
+/** The role of an account made from an invitation. */
+const INVITED = "member";
 const LIMITS = { name: 100, email: 254, org: 150 };
 const PASSWORD_MIN = 10;
 const PASSWORD_MAX = 200;
@@ -94,6 +103,7 @@ export async function handleAccount(request, env, url) {
     const db = env.ACCOUNTS_DB;
     if (request.method === "GET") {
       if (action === "studios") return handleStudioAccount(action, request, db, {});
+      if (action === "orgs") return handleOrgAccount(action, request, db, env, {}, url);
       if (action === "me") return me(request, db);
       if (action === "export") return exportAll(request, db);
       return reply(404, { error: "Not found." });
@@ -102,11 +112,15 @@ export async function handleAccount(request, env, url) {
     if (!body || typeof body !== "object") return reply(400, { error: "Use the form on this site." });
     const studioReply = await handleStudioAccount(action, request, db, body);
     if (studioReply) return studioReply;
+    const orgReply = await handleOrgAccount(action, request, db, env, body, url);
+    if (orgReply) return orgReply;
     switch (action) {
       case "signup":
         return signUp(db, env, body, url);
       case "verify":
         return verify(db, body);
+      case "invite-look":
+        return lookAtInvite(db, body);
       case "resend":
         return resend(request, db, env, url);
       case "forgot":
@@ -137,7 +151,15 @@ async function signUp(db, env, body, url) {
   const name = text(body.name, LIMITS.name);
   const email = text(body.email, LIMITS.email).toLowerCase();
   const org = text(body.org, LIMITS.org) || null;
-  const role = ROLES.includes(body.role) ? body.role : null;
+  // Opened from an invitation sent to this address: that proves the address,
+  // and it's the only way in for people who aren't Owners or Administrators.
+  const invited = await inviteByToken(db, body.invite);
+  const proven = !!invited && invited.email.toLowerCase() === email;
+  if (invited && !proven) return reply(400, { error: "Use the email address the invitation was sent to." });
+  if (proven && body.not_student !== true) {
+    return reply(400, { error: "Online accounts aren't for students yet. Tick the box to say you aren't one." });
+  }
+  const role = proven ? INVITED : ROLES.includes(body.role) ? body.role : null;
   const password = typeof body.password === "string" ? body.password : "";
   if (!name) return reply(400, { error: "Type your name." });
   if (!validEmail(email)) return reply(400, { error: "Type a valid email address." });
@@ -150,17 +172,27 @@ async function signUp(db, env, body, url) {
   if (taken) return reply(409, { error: "There's already an account with that email. Sign in instead." });
 
   const id = crypto.randomUUID();
+  const number = await newNumber(db, "accounts");
   const now = new Date().toISOString();
   await db
     .prepare(
-      `INSERT INTO accounts (id, email, name, role, org, school, updates, password, created_at, updated_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9)`,
+      `INSERT INTO accounts (id, email, name, role, org, school, updates, password, created_at, updated_at, number, verified)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9, ?10, ?11)`,
     )
-    .bind(id, email, name, role, org, body.school === true ? 1 : 0, body.updates === true ? 1 : 0, await hashPassword(password), now)
+    .bind(id, email, name, role, org, body.school === true ? 1 : 0, body.updates === true ? 1 : 0, await hashPassword(password), now, number, proven ? 1 : 0)
     .run();
+  if (proven) return startSession(db, id, url, 201);
   // The account works either way; the page says whether the email went.
   const sent = await sendLink(db, env, url, { id, email, name }, "verify");
   return startSession(db, id, url, 201, { email_sent: sent === "sent", email_ready: emailReady(env) });
+}
+
+/** Who an invitation is for, before signing in: only for whoever holds the
+ *  emailed link. */
+async function lookAtInvite(db, body) {
+  const inv = await inviteByToken(db, body.token);
+  if (!inv) return reply(404, { error: "That invitation has expired or was taken back. Ask for a new one." });
+  return reply(200, { org: inv.org, email: inv.email });
 }
 
 async function verify(db, body) {
@@ -261,7 +293,7 @@ async function update(request, db, body) {
   const name = body.name === undefined ? account.name : text(body.name, LIMITS.name);
   if (!name) return reply(400, { error: "Type your name." });
   const org = body.org === undefined ? account.org : text(body.org, LIMITS.org) || null;
-  const role = body.role === undefined ? account.role : ROLES.includes(body.role) ? body.role : null;
+  const role = account.role === INVITED || body.role === undefined ? account.role : ROLES.includes(body.role) ? body.role : null;
   if (!role) return reply(400, { error: "Choose Owner or Administrator." });
   const school = body.school === undefined ? account.school : body.school === true ? 1 : 0;
   const updates = body.updates === undefined ? account.updates : body.updates === true ? 1 : 0;
@@ -296,8 +328,11 @@ async function deleteAccount(request, db, body, url) {
   if (!(await checkPassword(String(body.password ?? "").slice(0, PASSWORD_MAX), account.password))) {
     return reply(401, { error: "That password isn't right." });
   }
+  const stuck = await orgsInTheWay(db, account.id);
+  if (stuck) return reply(409, { error: stuck });
   // Everything we hold about the account goes, at once.
   await db.batch([
+    ...(await forgetOrgs(db, account)),
     ...(await forgetStudios(db, account.id)),
     db.prepare("DELETE FROM sessions WHERE account_id = ?1").bind(account.id),
     db.prepare("DELETE FROM tokens WHERE account_id = ?1").bind(account.id),
@@ -317,6 +352,7 @@ async function exportAll(request, db) {
   const data = {
     about: "Everything MCR | Master Control Room Suite keeps about your online account.",
     account: view(account),
+    organizations: (await orgList(db, account)).map((o) => ({ name: o.name, number: o.number, roles: o.roles })),
     linked_studios: await studioList(db, account.id),
     signed_in_sessions: (sessions.results ?? []).map((s) => ({ expires: new Date(s.expires_at * 1000).toISOString() })),
     password: "Kept only as a salted hash; nobody can read it back.",
@@ -399,6 +435,11 @@ export async function signedIn(request, db) {
     )
     .bind(await sha256(token), Math.floor(Date.now() / 1000))
     .first();
+  // Accounts from before numbers get theirs the next time they're used.
+  if (row && !row.number) {
+    row.number = await newNumber(db, "accounts");
+    await db.prepare("UPDATE accounts SET number = ?2 WHERE id = ?1 AND number IS NULL").bind(row.id, row.number).run();
+  }
   return row ?? null;
 }
 
@@ -452,6 +493,8 @@ function sameText(a, b) {
 function view(a) {
   return {
     signed_in: true,
+    id: a.id,
+    number: a.number ?? null,
     name: a.name,
     email: a.email,
     role: a.role,

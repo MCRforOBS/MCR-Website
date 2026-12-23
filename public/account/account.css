@@ -30,3 +30,21 @@
 @media (max-width: 720px) {
   .account .who, .account .unverified { flex-direction: column; align-items: flex-start; padding: 18px 16px; }
 }
+/* Organizations. */
+.account .group, .account #org-list, .account #org-new, .account .panel, .account .org { display: flex; flex-direction: column; gap: 18px; }
+.account [hidden] { display: none !important; }
+.account .org { padding: 20px; background: var(--raised); border: var(--line) solid var(--strong); }
+.account .org .studio-list li { background: var(--panel); }
+.account .org-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.account .org-head .grow { flex: 1; min-width: 200px; }
+.account .org h3 { font-size: 20px; }
+.account .org h4 { font-size: 14px; font-weight: 600; margin: 6px 0 -8px; }
+.account .org .meta { font-size: 13px; color: var(--dim); overflow-wrap: anywhere; }
+.account .org .link { color: var(--muted); font-size: 14.5px; }
+.account .panel { flex-basis: 100%; padding-top: 14px; }
+.account .roles { grid-template-columns: repeat(3, 1fr); }
+.account .org .msg { margin-top: 0; align-items: center; flex-wrap: wrap; }
+.account .org .msg p { flex: 1; min-width: 200px; }
+.account #invites .beta-form { margin-top: 40px; }
+@media (max-width: 720px) { .account .roles { grid-template-columns: 1fr 1fr; } .account .org { padding: 16px 12px; } }
+.account .check input { flex: none; }
