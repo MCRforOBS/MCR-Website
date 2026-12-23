@@ -1,5 +1,5 @@
 // Your account (/account/): talks to /api/account/* (src/account.js).
-import { inviteInHand, loadOrgs, openInvite, setUp, showComputer, takeCode, useInvite } from "./orgs.js";
+import { inviteInHand, loadOrgs, openInvite, setUp, showComputer, takeCode, typedCode, useInvite } from "./orgs.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on) => ($(id).hidden = !on);
@@ -242,6 +242,18 @@ on("signup", async (f) => {
   if (r.data.email_sent) say("done", `Your account is ready. We sent a link to ${r.data.email} to confirm your email.`);
   else if (r.data.email_ready) say("error", "Your account is ready, but we couldn't send the confirmation email just now. Use Send it again below in a minute.");
   else say("done", "Your account is ready.");
+});
+
+on("typed", async (f) => {
+  const typed = f.code.value;
+  if (!(await typedCode(typed))) {
+    const r = await call("studio-request", { code: typed });
+    if (!r.ok) return say("error", r.data.error ?? "That code didn't work.");
+    linkCode = typed.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^(.{4})/, "$1-");
+    await showApproval(true);
+    $("approve").scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  f.reset();
 });
 
 on("details", async (f) => {
