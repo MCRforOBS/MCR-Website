@@ -55,9 +55,9 @@ each last checked in. Nothing about shows.
 Getting Manager (`src/download.js`): signed-in people see a link to the
 newest MCR | Manager, read from the same public update feed Manager uses
 (`MCR-Releases`, `channel-<name>/latest.json`), so new builds show up by
-themselves. `"MANAGER_CHANNEL"` picks the feed: `dev` on previews,
-`standard` on the live site. Before opening the live page, check that
-channel holds a version with online sign-in.
+themselves. `"MANAGER_CHANNEL"` picks the feed: `dev`
+everywhere for now (owner, 2026-12-23); the live site moves to `standard`
+once that channel holds a version with online sign-in.
 
 The home and help pages show **Sign in** and **Create account** in the header
 (`public/account-links.js`) only where `ACCOUNTS` is on.

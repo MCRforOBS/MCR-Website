@@ -1,7 +1,7 @@
 // MCR | Website: the newest MCR | Manager, for people who are signed in
 // (owner, 2026-12-23). It reads the same public update feed Manager itself
 // uses, so a new release shows up here by itself. MANAGER_CHANNEL picks the
-// feed: "dev" on previews for now; the live site uses "standard".
+// feed: "dev" for now; the live site moves to "standard" later.
 import { reply } from "./account.js";
 
 const RELEASES = "https://github.com/MCRforOBS/MCR-Releases/releases/download/";
