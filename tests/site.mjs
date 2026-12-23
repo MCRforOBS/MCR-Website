@@ -51,5 +51,5 @@ globalThis.fetch = async (to, init) => {
 export const tokenFor = (email, kind) =>
   mails.filter((m) => m.to[0] === email).map((m) => m.text.match(new RegExp(`\\?${kind}=([\\w-]+)`))?.[1]).filter(Boolean).at(-1);
 
-export const env = { ACCOUNTS: "on", MANAGER_CHANNEL: "dev", ACCOUNTS_DB: d1(), RESEND_API_KEY: "test", ASSETS: { fetch: async () => new Response("page") } };
+export const env = { ACCOUNTS: "on", MANAGER_CHANNEL: "dev", SIGNUP: "open", ACCOUNTS_DB: d1(), RESEND_API_KEY: "test", ASSETS: { fetch: async () => new Response("page") } };
 export const handle = (request) => worker.fetch(request, env);

@@ -225,6 +225,15 @@ function invitedForm(inv) {
   f.not_student.required = true;
 }
 
+/** Where sign-up isn't open to everyone, the form asks for the invite code. */
+async function askForCode() {
+  let site = {};
+  try { site = await (await fetch("/api/site")).json(); } catch { /* the website says so if a code is needed */ }
+  if (site.signup === "open") return;
+  show("signup-code", true);
+  $("signup").signup_code.required = true;
+}
+
 function busy(form, on) {
   for (const b of form.querySelectorAll("button")) b.disabled = on;
 }
@@ -268,6 +277,7 @@ on("signup", async (f) => {
     name: f.name.value, email: f.email.value, role: f.role.value, org: f.org.value,
     school: f.school.checked, updates: f.updates.checked, password: f.password.value, agree: f.agree.checked,
     invite: inviteInHand() ?? undefined, not_student: f.not_student.checked,
+    signup_code: f.signup_code.value || undefined,
   });
   if (!r.ok) return say("error", r.data.error ?? "That didn't work. Try again.");
   f.reset(); signedIn(r.data);
@@ -398,6 +408,7 @@ $("signout").onclick = async () => {
     }
     signedOut();
     if (invited) { invitedForm(invited); tab(true); }
+    else await askForCode();
     if (note) say(...note);
   } catch {
     signedOut();

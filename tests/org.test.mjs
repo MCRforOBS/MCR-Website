@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { feed, handle, tokenFor } from "./site.mjs";
+import { env, feed, handle, tokenFor } from "./site.mjs";
 
 const SITE = "https://site.test";
 /** Someone's browser. */
@@ -235,4 +235,29 @@ test("Manager's address refuses web pages and floods", async () => {
   let last;
   for (let i = 0; i < 21; i++) last = await manager("start", { name: "x" }, { "CF-Connecting-IP": "9.9.9.9" });
   assert.equal(last.http, 429);
+});
+
+test("closed sign-up takes the invite code or an invitation", async () => {
+  const boss = await owner("closed@x.test");
+  const org = (await boss("org-create", { name: "Closed" })).orgs[0].id;
+  await boss("org-invite", { org, email: "closed-asked@x.test", roles: ["viewer"], not_student: true });
+  const form = { name: "New Person", role: "owner", password: PASSWORD, agree: true };
+  const join = (email, signup_code, more) => browser()("signup", { ...form, email, signup_code, ...more });
+  try {
+    delete env.SIGNUP;
+    assert.equal((await join("closed-a@x.test", "")).status, 403, "no code set up: nobody");
+    env.SIGNUP_CODE = "short";
+    assert.equal((await join("closed-a@x.test", "short")).status, 403, "too short to trust");
+    env.SIGNUP_CODE = "Friday-Night-Lights";
+    assert.equal((await join("closed-a@x.test")).status, 403);
+    assert.equal((await join("closed-a@x.test", undefined, { invite: "A".repeat(43) })).status, 403, "a made-up invitation");
+    assert.equal((await join("closed-a@x.test", " friday-night-lights ")).status, 201);
+    const invite = tokenFor("closed-asked@x.test", "invite");
+    assert.equal((await join("closed-other@x.test", undefined, { invite, not_student: true })).status, 400);
+    assert.equal((await join("closed-asked@x.test", undefined, { invite, not_student: true })).status, 201);
+    for (let i = 0; i < 10; i++) assert.equal((await join("closed-b@x.test", "wrong-code-" + i)).status, 403);
+    assert.equal((await join("closed-b@x.test", "Friday-Night-Lights")).status, 429);
+  } finally {
+    env.SIGNUP = "open"; delete env.SIGNUP_CODE;
+  }
 });
