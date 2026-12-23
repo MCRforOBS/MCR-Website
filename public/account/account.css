@@ -1,0 +1,50 @@
+/* Your account (/account/). Builds on the beta form styles in /style.css. */
+.account .loading { margin-top: 40px; }
+.account .tabs { display: flex; gap: 0; margin-top: 40px; border-bottom: var(--line) solid var(--border); }
+.account .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 18px; margin-bottom: -1.25px;
+  font: 500 15px/20px Inter, sans-serif; color: var(--dim); cursor: pointer; }
+.account .tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--brand); }
+.account .tabs + .beta-form { margin-top: 0; }
+.account .who { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 40px; padding: 22px 28px;
+  background: var(--raised); border: var(--line) solid var(--strong); }
+.account .who .kick { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--dim); }
+.account .who-name { font-size: 22px; font-weight: 600; margin-top: 2px; }
+.account .later ul { margin: 0; padding-left: 20px; color: var(--sec); display: flex; flex-direction: column; gap: 6px; }
+.account .later .legend, .account .studios .legend, .account .approve .legend { font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; margin: 0; }
+.account .danger { border-color: #4a2a30; }
+.btn.bad { background: #342126; border-color: #ff7a70; color: #ffe6e3; }
+.btn.bad:hover { background: #4a2a30; }
+.account .actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.account .actions .link { color: var(--muted); font-size: 14.5px; }
+.account .unverified { align-items: center; }
+.account .unverified p { flex: 1; }
+.account .approve { border-color: var(--brand); }
+.account .approve h2 { font-size: 22px; }
+.account .approve-meta { font-size: 12.5px; color: var(--dim); }
+.account .studio-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.account .studio-list li { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 16px; background: var(--well); border: var(--line) solid var(--border); }
+.account .studio-list .name { font-weight: 600; }
+.account .studio-list .meta { font-size: 12.5px; color: var(--dim); }
+.account .studio-list .grow { flex: 1; min-width: 200px; }
+.account input:disabled { opacity: .7; cursor: not-allowed; }
+@media (max-width: 720px) {
+  .account .who, .account .unverified { flex-direction: column; align-items: flex-start; padding: 18px 16px; }
+}
+/* Organizations. */
+.account .group, .account #org-list, .account #org-new, .account .panel, .account .org { display: flex; flex-direction: column; gap: 18px; }
+.account [hidden] { display: none !important; }
+.account .org { padding: 20px; background: var(--raised); border: var(--line) solid var(--strong); }
+.account .org .studio-list li { background: var(--panel); }
+.account .org-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.account .org-head .grow { flex: 1; min-width: 200px; }
+.account .org h3 { font-size: 20px; }
+.account .org h4 { font-size: 14px; font-weight: 600; margin: 6px 0 -8px; }
+.account .org .meta { font-size: 13px; color: var(--dim); overflow-wrap: anywhere; }
+.account .org .link { color: var(--muted); font-size: 14.5px; }
+.account .panel { flex-basis: 100%; padding-top: 14px; }
+.account .roles { grid-template-columns: repeat(3, 1fr); }
+.account .org .msg { margin-top: 0; align-items: center; flex-wrap: wrap; }
+.account .org .msg p { flex: 1; min-width: 200px; }
+.account #invites .beta-form { margin-top: 40px; }
+@media (max-width: 720px) { .account .roles { grid-template-columns: 1fr 1fr; } .account .org { padding: 16px 12px; } }
+.account .check input { flex: none; }
