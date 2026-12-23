@@ -11,6 +11,9 @@
 // - Signing in: Manager shows a code, the person approves it here, Manager
 //   collects who they are and their roles. An Owner's or Administrator's
 //   new computer joins at once; anyone else's waits for Allow.
+// - Managing an organization from inside Manager needs its own approval,
+//   for one person on one computer. It's kept apart from the computer's own
+//   token, and what they may do is looked up again on every request.
 // - Studios keep running without this site: Manager keeps its own copy and
 //   checks back when it can. Shows, scripts and settings never come here.
 // Nothing here is logged.
@@ -70,6 +73,20 @@ const SCHEMA = [
     created_at INTEGER NOT NULL,
     expires_at INTEGER NOT NULL
   )`,
+  // A code that asks to manage the organization from a computer, and who
+  // Manager says is asking.
+  `CREATE TABLE IF NOT EXISTS manage_requests (
+    device_hash TEXT PRIMARY KEY,
+    account_id TEXT NOT NULL,
+    expires_at INTEGER NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS computer_managers (
+    computer_id TEXT NOT NULL,
+    account_id TEXT NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    used_at INTEGER NOT NULL,
+    PRIMARY KEY (computer_id, account_id)
+  )`,
   // How many codes were asked for lately, by a hash of the address asking
   // (salted by the day, gone within the hour).
   `CREATE TABLE IF NOT EXISTS computer_starts (who TEXT NOT NULL, at INTEGER NOT NULL)`,
@@ -86,6 +103,8 @@ const WAIT_SECONDS = 3600;
 const INVITE_DAYS = 14;
 const INVITES_PER_DAY = 50;
 const STARTS_PER_HOUR = 20;
+/** Managing from a computer ends after this long without being used. */
+const MANAGE_IDLE = 90 * 86400;
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 let ready = false;
@@ -127,6 +146,8 @@ export async function handleComputer(request, env, url) {
         return await check(db, body);
       case "leave":
         return await leave(db, body);
+      case "manage":
+        return await manage(db, body, env, url);
       default:
         return reply(404, { error: "Not found." });
     }
@@ -155,6 +176,8 @@ async function start(db, body, url, request) {
     computer = await computerOf(db, body.token);
     if (!computer) return reply(410, { error: "This computer was taken out of its organization." });
   }
+  const managing = body.manage === undefined ? null : text(body.manage, 60);
+  if (managing !== null && (!computer || !managing)) return reply(400, { error: "Bad request." });
   const t = now();
   const day = Math.floor(t / 86400);
   const who = await sha256(`${day}|${request.headers.get("CF-Connecting-IP") ?? ""}`);
@@ -170,6 +193,10 @@ async function start(db, body, url, request) {
       `INSERT INTO computer_requests (device_hash, user_code, name, computer_id, org_id, status, created_at, expires_at)
        VALUES (?1, ?2, ?3, ?4, ?5, 'pending', ?6, ?7)`,
     ).bind(await sha256(device), userCode, name, computer?.id ?? null, computer?.org_id ?? null, t, t + CODE_SECONDS),
+    db.prepare("DELETE FROM manage_requests WHERE expires_at < ?1").bind(t),
+    ...(managing
+      ? [db.prepare("INSERT INTO manage_requests (device_hash, account_id, expires_at) VALUES (?1, ?2, ?3)").bind(await sha256(device), managing, t + CODE_SECONDS)]
+      : []),
   ]);
   return reply(200, {
     device_code: device,
@@ -194,6 +221,8 @@ async function poll(db, body) {
   // Membership is looked up again: it may have changed since Approve.
   const person = req.status === "approved" && org ? await personOf(db, org.id, req.account_id) : null;
   if (!person?.active) return reply(200, { status: "denied" });
+  const asked = await db.prepare("SELECT account_id FROM manage_requests WHERE device_hash = ?1").bind(hash).first();
+  if (asked && (asked.account_id !== person.id || !manages(person.roles))) return reply(200, { status: "denied" });
   let token = null;
   let computerId = req.computer_id;
   if (computerId) {
@@ -208,7 +237,16 @@ async function poll(db, body) {
       .run();
   }
   await db.prepare("INSERT OR IGNORE INTO computer_people (computer_id, account_id) VALUES (?1, ?2)").bind(computerId, req.account_id).run();
-  return reply(200, { status: "approved", person, org: { id: org.id, number: org.number, name: org.name }, token });
+  let manage = null;
+  if (asked) {
+    manage = secret();
+    await db.batch([
+      db.prepare("DELETE FROM manage_requests WHERE device_hash = ?1").bind(hash),
+      db.prepare("INSERT OR REPLACE INTO computer_managers (computer_id, account_id, token_hash, used_at) VALUES (?1, ?2, ?3, ?4)")
+        .bind(computerId, person.id, await sha256(manage), now()),
+    ]);
+  }
+  return reply(200, { status: "approved", person, org: { id: org.id, number: org.number, name: org.name }, token, manage });
 }
 
 /** A person as Manager sees them. Not a member (any more): not active, and
@@ -238,6 +276,62 @@ async function check(db, body) {
   return reply(200, { removed: false, org: { id: org.id, number: org.number, name: org.name }, people: list });
 }
 
+/** What can be done from inside Manager. Making and deleting organizations
+ *  and leaving one stay on the account page. */
+const FROM_MANAGER = {
+  look: null,
+  rename,
+  invite,
+  uninvite,
+  roles: setRoles,
+  remove: removeMember,
+  "computer-remove": removeComputer,
+  allow,
+};
+
+/** An Owner or Administrator managing their organization from Manager. */
+async function manage(db, body, env, url) {
+  const ended = () => reply(200, { managing: false });
+  const computer = await computerOf(db, body.token);
+  if (!computer || typeof body.manage !== "string" || body.manage.length !== 43) return ended();
+  const hash = await sha256(body.manage);
+  const grant = await db.prepare("SELECT * FROM computer_managers WHERE token_hash = ?1 AND computer_id = ?2").bind(hash, computer.id).first();
+  if (!grant) return ended();
+  const t = now();
+  const stop = db.prepare("DELETE FROM computer_managers WHERE token_hash = ?1").bind(hash);
+  if (body.action === "stop" || grant.used_at < t - MANAGE_IDLE) {
+    await stop.run();
+    return ended();
+  }
+  const account = await db.prepare("SELECT * FROM accounts WHERE id = ?1").bind(grant.account_id).first();
+  const person = account ? await personOf(db, computer.org_id, account.id) : null;
+  if (!person?.active || !manages(person.roles)) {
+    await stop.run();
+    return ended();
+  }
+  if (!Object.hasOwn(FROM_MANAGER, body.action)) return reply(404, { error: "Not found." });
+  if (body.action === "remove" && body.id === account.id) throw new Refused(400, "Leave the organization on your account page instead.");
+  if (grant.used_at < t - 3600) await db.prepare("UPDATE computer_managers SET used_at = ?2 WHERE token_hash = ?1").bind(hash, t).run();
+  // Only ever this computer's organization, whatever was asked for.
+  const me = { ...account, only: computer.org_id };
+  const run = FROM_MANAGER[body.action];
+  const answer = run ? await (await run(db, me, { ...body, org: computer.org_id }, env, url)).json() : { orgs: await orgList(db, me) };
+  const org = answer.orgs[0];
+  // An Administrator who just gave the role up sees no lists any more.
+  if (!org?.people) return ended();
+  for (const c of org.computers) c.here = c.id === computer.id;
+  return reply(200, { managing: true, org });
+}
+
+/** Ends managing from every computer (a new password, or a deleted account). */
+export async function stopManaging(db, accountId) {
+  await ensure(db);
+  return [
+    db.prepare("DELETE FROM computer_managers WHERE account_id = ?1").bind(accountId),
+    db.prepare("DELETE FROM manage_requests WHERE account_id = ?1").bind(accountId),
+  ];
+}
+
 /** Manager takes its computer out of the organization. */
 async function leave(db, body) {
   const computer = await computerOf(db, body.token);
@@ -248,6 +342,7 @@ async function leave(db, body) {
 function dropComputer(db, id) {
   return [
     db.prepare("DELETE FROM computer_people WHERE computer_id = ?1").bind(id),
+    db.prepare("DELETE FROM computer_managers WHERE computer_id = ?1").bind(id),
     db.prepare("DELETE FROM computer_requests WHERE computer_id = ?1").bind(id),
     db.prepare("DELETE FROM computers WHERE id = ?1").bind(id),
   ];
@@ -299,14 +394,15 @@ async function membership(db, me, orgId, manage) {
 }
 
 async function orgsReply(db, me) {
-  return reply(200, { orgs: await orgList(db, me), invites: await myInvites(db, me) });
+  return reply(200, { orgs: await orgList(db, me), invites: me.only ? [] : await myInvites(db, me) });
 }
 
+/** `me.only`: just that organization. */
 export async function orgList(db, me) {
   await ensure(db);
   const rows = await db
-    .prepare("SELECT o.*, m.roles FROM members m JOIN orgs o ON o.id = m.org_id WHERE m.account_id = ?1 ORDER BY o.created_at")
-    .bind(me.id)
+    .prepare("SELECT o.*, m.roles FROM members m JOIN orgs o ON o.id = m.org_id WHERE m.account_id = ?1 AND (?2 IS NULL OR o.id = ?2) ORDER BY o.created_at")
+    .bind(me.id, me.only ?? null)
     .all();
   const list = [];
   for (const o of rows.results ?? []) {
@@ -444,13 +540,17 @@ async function removeMember(db, me, body) {
   const person = self ? { id: me.id } : await target(db, org, body.id);
   const done = await db.prepare(`DELETE FROM members WHERE org_id = ?1 AND account_id = ?2 AND ${OTHER_OWNER}`).bind(org.id, person.id).run();
   if (done.meta?.changes === 0) throw new Refused(409, "An organization needs at least one Owner. Make someone else an Owner first, or delete the organization.");
-  await db.prepare("DELETE FROM computer_requests WHERE org_id = ?1 AND account_id = ?2").bind(org.id, person.id).run();
+  await db.batch([
+    db.prepare("DELETE FROM computer_requests WHERE org_id = ?1 AND account_id = ?2").bind(org.id, person.id),
+    db.prepare("DELETE FROM computer_managers WHERE account_id = ?2 AND computer_id IN (SELECT id FROM computers WHERE org_id = ?1)").bind(org.id, person.id),
+  ]);
   return orgsReply(db, me);
 }
 
 function dropOrg(db, id) {
   return [
-    db.prepare("DELETE FROM computer_people WHERE computer_id IN (SELECT id FROM computers WHERE org_id = ?1)").bind(id),
+    ...["computer_people", "computer_managers"].map((t) =>
+      db.prepare(`DELETE FROM ${t} WHERE computer_id IN (SELECT id FROM computers WHERE org_id = ?1)`).bind(id)),
     ...["computers", "computer_requests", "invites", "invite_log", "members"].map((t) => db.prepare(`DELETE FROM ${t} WHERE org_id = ?1`).bind(id)),
     db.prepare("DELETE FROM orgs WHERE id = ?1").bind(id),
   ];
@@ -549,7 +649,16 @@ async function findCode(db, code) {
         .first()
     : null;
   if (!req) throw new Refused(404, "That code has expired or was already used. Start again in MCR | Manager.");
-  return req;
+  const asked = await db.prepare("SELECT account_id FROM manage_requests WHERE device_hash = ?1").bind(req.device_hash).first();
+  return { ...req, manage_for: asked?.account_id ?? null };
+}
+
+/** Why this account can't approve managing from a computer, or null. */
+function manageProblem(req, me, org) {
+  if (!req.manage_for) return null;
+  if (req.manage_for !== me.id) return "Someone else is signed in to MCR | Manager on that computer. Sign in here with the MCR account that's connected there.";
+  if (!org || !manages(org.roles)) return "Only Owners and Administrators can manage an organization.";
+  return null;
 }
 
 async function lookUp(db, me, body) {
@@ -558,9 +667,11 @@ async function lookUp(db, me, body) {
   let problem = null;
   if (!me.verified) problem = "Confirm your email first (use the link we sent), then come back to this page.";
   else if (req.org_id && !mine.length) problem = "This computer belongs to an organization you aren't in. Ask one of its Owners to invite you.";
+  else problem = manageProblem(req, me, mine[0]);
   return reply(200, {
     name: req.name,
     known: !!req.computer_id,
+    manage: !!req.manage_for,
     orgs: mine.map((o) => ({ id: o.id, name: o.name, number: o.number, right_away: !!req.computer_id || manages(o.roles) })),
     can_create: !req.org_id && ["owner", "admin"].includes(me.role),
     problem,
@@ -575,6 +686,8 @@ async function answer(db, me, body) {
   }
   if (!me.verified) throw new Refused(403, "Confirm your email first (use the link we sent), then come back to this page.");
   const org = await membership(db, me, req.org_id ?? body.org, false);
+  const problem = manageProblem(req, me, org);
+  if (problem) throw new Refused(403, problem);
   const waits = !req.computer_id && !manages(org.roles);
   const t = now();
   const done = await db
@@ -614,6 +727,7 @@ export async function forgetOrgs(db, account) {
     .all();
   return [
     ...(alone.results ?? []).flatMap((r) => dropOrg(db, r.org_id)),
+    ...(await stopManaging(db, account.id)),
     db.prepare("DELETE FROM members WHERE account_id = ?1").bind(account.id),
     db.prepare("DELETE FROM computer_people WHERE account_id = ?1").bind(account.id),
     db.prepare("DELETE FROM computer_requests WHERE account_id = ?1").bind(account.id),

@@ -18,7 +18,7 @@
 // Not yet: changing the email address, Google / Microsoft / GitHub sign-in.
 
 import { emailReady, resetEmail, sendEmail, verifyEmail } from "./email.js";
-import { forgetOrgs, handleOrgAccount, inviteByToken, newNumber, orgList, orgsInTheWay } from "./org.js";
+import { forgetOrgs, handleOrgAccount, inviteByToken, newNumber, orgList, orgsInTheWay, stopManaging } from "./org.js";
 import { forgetStudios, handleStudioAccount, studioList } from "./studio.js";
 
 const SCHEMA = [
@@ -234,6 +234,7 @@ async function resetPassword(db, body, url) {
     db.prepare("UPDATE accounts SET password = ?2, verified = 1, updated_at = ?3 WHERE id = ?1")
       .bind(row.account_id, await hashPassword(password), new Date().toISOString()),
     db.prepare("DELETE FROM sessions WHERE account_id = ?1").bind(row.account_id),
+    ...(await stopManaging(db, row.account_id)),
     db.prepare("DELETE FROM tokens WHERE account_id = ?1 AND kind = 'reset'").bind(row.account_id),
   ]);
   const account = await db.prepare("SELECT email FROM accounts WHERE id = ?1").bind(row.account_id).first();
@@ -318,7 +319,7 @@ async function changePassword(request, db, body, url) {
     .bind(account.id, await hashPassword(next), new Date().toISOString())
     .run();
   // Every other sign-in ends; this one starts fresh.
-  await db.prepare("DELETE FROM sessions WHERE account_id = ?1").bind(account.id).run();
+  await db.batch([db.prepare("DELETE FROM sessions WHERE account_id = ?1").bind(account.id), ...(await stopManaging(db, account.id))]);
   return startSession(db, account.id, url, 200);
 }
 
