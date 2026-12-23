@@ -52,6 +52,13 @@ Administrator's new computer joins at once; anyone else's waits for Allow.
 Kept: organization, members and roles, invitations, computer names and when
 each last checked in. Nothing about shows.
 
+Getting Manager (`src/download.js`): signed-in people see a link to the
+newest MCR | Manager, read from the same public update feed Manager uses
+(`MCR-Releases`, `channel-<name>/latest.json`), so new builds show up by
+themselves. `"MANAGER_CHANNEL"` picks the feed: `dev` on previews,
+`standard` on the live site. Before opening the live page, check that
+channel holds a version with online sign-in.
+
 Tests: `node --test` (Node 22 or newer; SQLite stands in for D1). To try the
 pages, `node tests/serve.mjs`: emails are printed there, never sent.
 

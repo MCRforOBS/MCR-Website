@@ -153,6 +153,37 @@ $("approve-no").onclick = () => answerCode(false);
 
 $("resetfile-cancel").onclick = () => { show("resetfile", false); resetFor = null; };
 
+// ---- Getting Manager ----
+
+const SYSTEMS = { windows: "Windows", linux: "Linux" };
+
+async function loadDownload() {
+  const ua = navigator.userAgent;
+  const here = /Windows/.test(ua) ? "windows" : /Linux/.test(ua) && !/Android/.test(ua) ? "linux" : null;
+  let r = null;
+  try { r = await call("download"); } catch { /* said below */ }
+  if (!r?.ok) {
+    $("download-meta").textContent = r?.data.error ?? "We couldn't find the newest version just now. Try again in a minute.";
+    return;
+  }
+  const d = r.data;
+  const order = Object.keys(SYSTEMS).filter((s) => d.files[s]).sort((a, b) => (b === here) - (a === here));
+  $("download-links").replaceChildren(...order.map((s, i) => {
+    const a = document.createElement("a");
+    a.href = d.files[s];
+    a.className = i === 0 ? "btn primary" : "link";
+    a.textContent = `Download for ${SYSTEMS[s]}`;
+    return a;
+  }));
+  const date = d.date && new Date(d.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  $("download-meta").textContent = [
+    `Version ${d.version}${date ? `, ${date}` : ""}.`,
+    d.channel === "dev" ? "This is a test version: not for live shows." : d.channel === "beta" ? "This is a beta version." : null,
+    here ? null : /Mac/.test(ua) && !/iPhone|iPad/.test(ua) ? "Not on Mac yet." : "Open this page on the computer you want to install it on.",
+    here === "linux" ? null : "If Windows says it protected your PC, choose More info, then Run anyway.",
+  ].filter(Boolean).join(" ");
+}
+
 let account = null;
 setUp({ call, say, signedOut, me: () => account });
 
@@ -165,6 +196,7 @@ async function signedIn(a) {
   show("details-role", a.role !== "member");
   show("invited", false);
   loadStudios();
+  loadDownload();
   showApproval(true);
   $("title").textContent = `Hello, ${a.name.split(" ")[0]}.`;
   $("who-name").textContent = a.name;

@@ -40,7 +40,9 @@ function d1() {
 
 export const mails = [];
 const realFetch = globalThis.fetch;
+export const feed = { down: false, body: null };
 globalThis.fetch = async (to, init) => {
+  if (feed.body && String(to).endsWith("/latest.json")) return new Response(JSON.stringify(feed.body), { status: feed.down ? 500 : 200 });
   if (String(to) !== "https://api.resend.com/emails") return realFetch(to, init);
   mails.push(JSON.parse(init.body));
   return new Response("{}");
@@ -49,5 +51,5 @@ globalThis.fetch = async (to, init) => {
 export const tokenFor = (email, kind) =>
   mails.filter((m) => m.to[0] === email).map((m) => m.text.match(new RegExp(`\\?${kind}=([\\w-]+)`))?.[1]).filter(Boolean).at(-1);
 
-export const env = { ACCOUNTS: "on", ACCOUNTS_DB: d1(), RESEND_API_KEY: "test", ASSETS: { fetch: async () => new Response("page") } };
+export const env = { ACCOUNTS: "on", MANAGER_CHANNEL: "dev", ACCOUNTS_DB: d1(), RESEND_API_KEY: "test", ASSETS: { fetch: async () => new Response("page") } };
 export const handle = (request) => worker.fetch(request, env);
