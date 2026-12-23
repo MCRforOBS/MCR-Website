@@ -358,6 +358,7 @@ $("signout").onclick = async () => {
 (async () => {
   // Links from our emails: take the token out of the address straight away.
   const q = new URLSearchParams(location.search);
+  if (q.has("new")) tab(true);
   const verifyToken = q.get("verify");
   resetToken = q.get("reset");
   if (q.get("code")) {
