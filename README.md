@@ -52,7 +52,7 @@ Administrator's new computer joins at once; anyone else's waits for Allow.
 Kept: organization, members and roles, invitations, computer names and when
 each last checked in. Nothing about shows.
 
-Tests: `node --test tests/` (Node 22 or newer; SQLite stands in for D1). To try the
+Tests: `node --test` (Node 22 or newer; SQLite stands in for D1). To try the
 pages, `node tests/serve.mjs`: emails are printed there, never sent.
 
 Email goes through Resend (`src/email.js`) from `account@mcrsuite.app`:
