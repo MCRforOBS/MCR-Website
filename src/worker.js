@@ -6,9 +6,11 @@
 // - BETA_SIGNUP: /beta/ and /api/beta. Sign-ups go to the D1 database DB.
 // - ACCOUNTS: /account/ and /api/account/*. Accounts go to the D1 database
 //   ACCOUNTS_DB (src/account.js). MCR | Manager links studios through
-//   /api/core/* under the same switch (src/studio.js).
+//   /api/core/* and signs people in through /api/computer/* under the
+//   same switch (src/studio.js, src/org.js).
 // Nothing is logged.
 
+import { handleComputer } from "./org.js";
 import { handleAccount } from "./account.js";
 import { handleCore } from "./studio.js";
 
@@ -35,6 +37,10 @@ export default {
     if (path.startsWith("/api/core/")) {
       if (env.ACCOUNTS !== "on") return notFound();
       return handleCore(request, env, url);
+    }
+    if (path.startsWith("/api/computer/")) {
+      if (env.ACCOUNTS !== "on") return notFound();
+      return handleComputer(request, env, url);
     }
     if (path === "/account" || path.startsWith("/account/") || path.startsWith("/api/account/")) {
       if (env.ACCOUNTS !== "on") return notFound();
