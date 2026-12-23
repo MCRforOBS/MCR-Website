@@ -251,6 +251,15 @@ export function takeCode(fromAddress) {
   } catch { /* nothing saved */ }
   localStorage.removeItem(KEY);
 }
+/** A typed code: true when it's for signing in on a computer. */
+export async function typedCode(typed) {
+  const r = await api.call("computer-request", { code: typed });
+  if (!r.ok) return false;
+  takeCode(typed.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^(.{4})/, "$1-"));
+  await showComputer(true);
+  $("computer").scrollIntoView({ block: "start", behavior: "smooth" });
+  return true;
+}
 function dropCode() {
   code = null;
   localStorage.removeItem(KEY);
