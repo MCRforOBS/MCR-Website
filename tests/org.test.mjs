@@ -149,6 +149,76 @@ test("invitations only work for the address they were sent to", async () => {
   assert.equal((await wrong("invite-look", { token })).status, 404);
 });
 
+test("managing from Manager needs its own approval, and follows the person's role", async () => {
+  const boss = await owner("m@x.test");
+  const org = (await boss("org-create", { name: "Field" })).orgs[0];
+  const other = (await boss("org-create", { name: "Other" })).orgs.find((o) => o.name === "Other");
+  const admin = await member(boss, org.id, "madm@x.test", ["administrator"]);
+  const s = await manager("start", { name: "Booth" });
+  await boss("computer-answer", { code: code(s), approve: true, org: org.id });
+  const { token, person, manage: none } = await manager("poll", { device_code: s.device_code });
+  assert.equal(none, null, "signing in alone never lets anyone manage");
+  assert.equal((await manager("manage", { token, manage: token, action: "look" })).managing, false);
+  assert.equal((await manager("start", { name: "x", manage: person.id })).http, 400, "only from a computer that's in");
+
+  const ask = async (b, id) => {
+    const r = await manager("start", { name: "Booth", token, manage: id });
+    const look = await b("computer-request", { code: code(r) });
+    const said = await b("computer-answer", { code: code(r), approve: true });
+    return { look, said, poll: await manager("poll", { device_code: r.device_code }) };
+  };
+  const adminId = (await admin("orgs")).orgs[0].people.find((p) => p.me).id;
+  // Approved by someone other than the person signed in there: refused.
+  const wrong = await ask(admin, person.id);
+  assert.match(wrong.look.problem, /Someone else/);
+  assert.deepEqual([wrong.said.status, wrong.poll.status], [403, "pending"]);
+
+  const mine = await ask(boss, person.id);
+  assert.equal(mine.look.manage, true);
+  const go = (action, body = {}, manage = mine.poll.manage) => manager("manage", { token, manage, action, ...body });
+  let r = await go("look");
+  assert.deepEqual([r.org.name, r.org.people.length, r.org.computers[0].here], ["Field", 2, true]);
+  // Only this computer's organization, whatever is asked for.
+  assert.equal((await go("rename", { org: other.id, name: "Field 2" })).org.name, "Field 2");
+  assert.equal((await boss("orgs")).orgs.find((o) => o.id === other.id).name, "Other");
+  assert.equal((await go("delete", { name: "Field 2" })).http, 404);
+  assert.equal((await go("remove", { id: person.id })).http, 400);
+  assert.equal((await go("invite", { email: "kid@x.test", roles: ["viewer"] })).http, 400, "student tick");
+  r = await go("invite", { email: "new@x.test", roles: ["viewer"], not_student: true });
+  assert.equal(r.org.invites[0].email, "new@x.test");
+
+  // Someone new is waiting: allowed from here.
+  const crew = await member(boss, org.id, "mcrew@x.test", ["director"]);
+  const s2 = await manager("start", { name: "Crew PC" });
+  await crew("computer-answer", { code: code(s2), approve: true, org: org.id });
+  const w = (await go("look")).org.waiting[0];
+  await go("allow", { code: w.code, allow: true });
+  const crewPc = await manager("poll", { device_code: s2.device_code });
+  assert.equal(crewPc.status, "approved");
+  // The grant only works together with the computer it was made for.
+  assert.equal((await manager("manage", { token: crewPc.token, manage: mine.poll.manage, action: "look" })).managing, false);
+  // Crew can't manage, even if they approve it themselves.
+  const s3 = await manager("start", { name: "Crew PC", token: crewPc.token, manage: crewPc.person.id });
+  assert.match((await crew("computer-request", { code: code(s3) })).problem, /Only Owners/);
+  assert.equal((await crew("computer-answer", { code: code(s3), approve: true })).status, 403);
+
+  // An Administrator: no touching Owners; losing the role ends it.
+  const adm = (await ask(admin, adminId)).poll.manage;
+  assert.equal((await go("roles", { id: person.id, roles: ["viewer"] }, adm)).http, 403);
+  await go("roles", { id: adminId, roles: ["viewer"] });
+  assert.equal((await go("look", {}, adm)).managing, false);
+  await go("roles", { id: adminId, roles: ["administrator"] });
+  assert.equal((await go("look", {}, adm)).managing, false, "coming back needs a new approval");
+
+  // A new MCR password ends it everywhere; so does stopping.
+  await boss("password", { current: PASSWORD, next: PASSWORD + "2" });
+  assert.equal((await go("look")).managing, false);
+  const again = (await ask(boss, person.id)).poll.manage;
+  assert.equal((await go("look", {}, again)).managing, true);
+  await go("stop", {}, again);
+  assert.equal((await go("look", {}, again)).managing, false);
+});
+
 test("Manager's address refuses web pages and floods", async () => {
   assert.equal((await manager("start", { name: "x" }, { Origin: SITE })).http, 403);
   let last;

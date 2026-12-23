@@ -281,7 +281,7 @@ export async function showComputer(signedInNow) {
     return dropCode();
   }
   const q = r.data;
-  $("computer-title").textContent = `Sign in on ${q.name}?`;
+  $("computer-title").textContent = q.manage ? `Manage your organization from ${q.name}?` : `Sign in on ${q.name}?`;
   if (q.problem) return ($("computer-text").textContent = q.problem);
   if (!q.orgs.length) {
     $("computer-text").textContent = q.can_create
@@ -294,6 +294,10 @@ export async function showComputer(signedInNow) {
   show("computer-org-row", q.orgs.length > 1);
   const explain = () => {
     const o = q.orgs.find((x) => x.id === sel.value);
+    if (q.manage) {
+      $("computer-text").textContent = `Signed in to MCR | Manager there, you can invite people to ${o.name}, change roles and allow computers. It ends if you change your MCR password. Approve only if you started this just now and the code matches the one on that computer.`;
+      return;
+    }
     $("computer-text").textContent = o.right_away
       ? `You'll be signed in to MCR | Manager there with your roles in ${o.name}. Approve only if you started this just now and the code matches the one on that computer.`
       : `This computer is new to ${o.name}, so after you approve, one of its Owners or Administrators has to allow it. Approve only if you started this just now and the code matches the one on that computer.`;
