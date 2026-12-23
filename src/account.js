@@ -19,6 +19,7 @@
 
 import { emailReady, resetEmail, sendEmail, verifyEmail } from "./email.js";
 import { forgetOrgs, handleOrgAccount, inviteByToken, newNumber, orgList, orgsInTheWay, stopManaging } from "./org.js";
+import { managerDownload } from "./download.js";
 import { forgetStudios, handleStudioAccount, studioList } from "./studio.js";
 
 const SCHEMA = [
@@ -105,6 +106,10 @@ export async function handleAccount(request, env, url) {
       if (action === "studios") return handleStudioAccount(action, request, db, {});
       if (action === "orgs") return handleOrgAccount(action, request, db, env, {}, url);
       if (action === "me") return me(request, db);
+      if (action === "download") {
+        if (!(await signedIn(request, db))) return reply(401, { error: "Sign in first." });
+        return managerDownload(env);
+      }
       if (action === "export") return exportAll(request, db);
       return reply(404, { error: "Not found." });
     }

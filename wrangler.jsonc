@@ -13,13 +13,13 @@
     "binding": "ASSETS",
     "run_worker_first": ["/beta", "/beta/*", "/account", "/account/*", "/api/*"]
   },
-  "vars": { "BETA_SIGNUP": "off", "ACCOUNTS": "off" },
+  "vars": { "BETA_SIGNUP": "off", "ACCOUNTS": "off", "MANAGER_CHANNEL": "standard" },
   "d1_databases": [
     { "binding": "DB", "database_name": "mcr-beta", "database_id": "dd1daae4-b326-4fa7-969b-b54e5a734c36" },
     { "binding": "ACCOUNTS_DB", "database_name": "mcr-accounts", "database_id": "e40687a3-a080-43a4-8d0a-3b2e1a4a11a5" }
   ],
   "previews": {
-    "vars": { "BETA_SIGNUP": "on", "ACCOUNTS": "on" },
+    "vars": { "BETA_SIGNUP": "on", "ACCOUNTS": "on", "MANAGER_CHANNEL": "dev" },
     "d1_databases": [
       { "binding": "DB", "database_name": "mcr-beta-preview", "database_id": "b7a72d3c-c646-49c9-9ac3-98f25bf74c04" },
       { "binding": "ACCOUNTS_DB", "database_name": "mcr-accounts-preview", "database_id": "2a4899eb-cb08-4f26-be57-002111cba907" }

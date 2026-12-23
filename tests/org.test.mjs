@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { handle, tokenFor } from "./site.mjs";
+import { feed, handle, tokenFor } from "./site.mjs";
 
 const SITE = "https://site.test";
 /** Someone's browser. */
@@ -217,6 +217,17 @@ test("managing from Manager needs its own approval, and follows the person's rol
   assert.equal((await go("look", {}, again)).managing, true);
   await go("stop", {}, again);
   assert.equal((await go("look", {}, again)).managing, false);
+});
+
+test("the newest Manager, once signed in, and only from our releases", async () => {
+  const ours = "https://github.com/MCRforOBS/MCR-Releases/releases/download/manager-v1.0.0/setup.exe";
+  assert.equal((await browser()("download")).status, 401);
+  const b = await owner("dl@x.test");
+  feed.body = { version: "1.0.0", platforms: { "windows-x86_64": { url: "https://evil.test/setup.exe" } } };
+  assert.equal((await b("download")).status, 503);
+  feed.body = { version: "1.0.0", pub_date: "2026-12-23T20:00:00Z", platforms: { "windows-x86_64": { url: ours }, "linux-x86_64": { url: "https://evil.test/x" } } };
+  const got = await b("download");
+  assert.deepEqual([got.version, got.channel, got.files], ["1.0.0", "dev", { windows: ours }]);
 });
 
 test("Manager's address refuses web pages and floods", async () => {
