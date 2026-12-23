@@ -59,6 +59,9 @@ themselves. `"MANAGER_CHANNEL"` picks the feed: `dev` on previews,
 `standard` on the live site. Before opening the live page, check that
 channel holds a version with online sign-in.
 
+The home and help pages show **Sign in** and **Create account** in the header
+(`public/account-links.js`) only where `ACCOUNTS` is on.
+
 Tests: `node --test` (Node 22 or newer; SQLite stands in for D1). To try the
 pages, `node tests/serve.mjs`: emails are printed there, never sent.
 

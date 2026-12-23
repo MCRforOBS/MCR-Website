@@ -34,6 +34,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
+    // What this site offers, for the links in the page header.
+    if (path === "/api/site") {
+      return Response.json({ accounts: env.ACCOUNTS === "on" }, { headers: { "Cache-Control": "public, max-age=300" } });
+    }
     if (path.startsWith("/api/core/")) {
       if (env.ACCOUNTS !== "on") return notFound();
       return handleCore(request, env, url);
