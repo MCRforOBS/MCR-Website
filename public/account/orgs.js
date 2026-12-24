@@ -113,6 +113,7 @@ function draw({ orgs: list, invites }) {
   $("invites").replaceChildren(...invites.map(drawInvite));
   $("org-list").replaceChildren(...list.map(drawOrg));
   show("orgs-none", list.length === 0);
+  show("next-org", list.length === 0 && api.me()?.role !== "member");
 }
 
 function drawInvite(inv) {
@@ -177,7 +178,7 @@ function drawOrg(org) {
     }, "link")));
   }
   card.append(el("h4", { textContent: "Computers" }),
-    org.computers.length ? computers : el("p", { className: "privacy", textContent: "None yet. Open MCR | Manager on a computer and choose Sign in with your MCR account." }));
+    org.computers.length ? computers : el("p", { className: "privacy", textContent: "None yet. Where you already use MCR | Manager, go to Users & roles and choose Connect my MCR account. On a new computer, choose Sign in online on its first screen." }));
 
   const rename = el("form", { className: "panel" }, el("label", {}, "Name", el("input", { name: "name", value: org.name, required: true, maxLength: 150 })), el("p", {}, el("button", { type: "submit", className: "btn", textContent: "Save name" })));
   rename.onsubmit = (e) => { e.preventDefault(); act("org-rename", { org: org.id, name: rename.name.value }, "Name saved."); };
