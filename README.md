@@ -56,6 +56,9 @@ until changed. MCR | Manager signs people in with a code approved on
 Administrator's new computer joins at once; anyone else's waits for Allow.
 Kept: organization, members and roles, invitations, computer names and when
 each last checked in. Nothing about shows.
+Signing in on a computer also signs the person in to their organization's
+studios: `/api/computer/studio` answers with a proof for one studio computer
+and one connection, which that studio's Core checks without asking the site.
 
 Getting Manager (`src/download.js`): signed-in people see a link to the
 newest MCR | Manager, read from the same public update feed Manager uses
