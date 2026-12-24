@@ -14,6 +14,10 @@
 // - Managing an organization from inside Manager needs its own approval,
 //   for one person on one computer. It's kept apart from the computer's own
 //   token, and what they may do is looked up again on every request.
+// - Signing in to a studio from another computer of the same organization
+//   needs no second password: that computer holds a key for each person who
+//   signed in there, and this site answers with a proof for one connection
+//   to one studio. The studio's Core checks it by itself (`studio` below).
 // - Studios keep running without this site: Manager keeps its own copy and
 //   checks back when it can. Shows, scripts and settings never come here.
 // Nothing here is logged.
@@ -87,6 +91,20 @@ const SCHEMA = [
     used_at INTEGER NOT NULL,
     PRIMARY KEY (computer_id, account_id)
   )`,
+  // What one person on one computer signs in to the organization's studios
+  // with, and who may be added to a studio's computer because they did.
+  `CREATE TABLE IF NOT EXISTS studio_keys (
+    token_hash TEXT PRIMARY KEY,
+    computer_id TEXT NOT NULL,
+    account_id TEXT NOT NULL,
+    used_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS studio_keys_whose ON studio_keys (computer_id, account_id)`,
+  `CREATE TABLE IF NOT EXISTS studio_people (
+    computer_id TEXT NOT NULL,
+    account_id TEXT NOT NULL,
+    PRIMARY KEY (computer_id, account_id)
+  )`,
   // How many codes were asked for lately, by a hash of the address asking
   // (salted by the day, gone within the hour).
   `CREATE TABLE IF NOT EXISTS computer_starts (who TEXT NOT NULL, at INTEGER NOT NULL)`,
@@ -105,6 +123,10 @@ const INVITES_PER_DAY = 50;
 const STARTS_PER_HOUR = 20;
 /** Managing from a computer ends after this long without being used. */
 const MANAGE_IDLE = 90 * 86400;
+/** So does signing in to studios, and this many keys are kept for one person
+ *  on one computer (each sign-in by code makes a new one). */
+const STUDIO_IDLE = 90 * 86400;
+const STUDIO_KEYS = 5;
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 let ready = false;
@@ -148,6 +170,8 @@ export async function handleComputer(request, env, url) {
         return await leave(db, body);
       case "manage":
         return await manage(db, body, env, url);
+      case "studio":
+        return await studio(db, body);
       default:
         return reply(404, { error: "Not found." });
     }
@@ -246,7 +270,58 @@ async function poll(db, body) {
         .bind(computerId, person.id, await sha256(manage), now()),
     ]);
   }
-  return reply(200, { status: "approved", person, org: { id: org.id, number: org.number, name: org.name }, token, manage });
+  // Signing in here signs them in to the organization's studios too.
+  const studioKey = !asked && body.studio === true ? await newStudioKey(db, computerId, person.id) : null;
+  return reply(200, { status: "approved", person, org: { id: org.id, number: org.number, name: org.name }, token, manage, computer: { id: computerId }, studio_key: studioKey });
+}
+
+async function newStudioKey(db, computerId, accountId) {
+  const key = secret();
+  await db.batch([
+    db.prepare("INSERT INTO studio_keys (token_hash, computer_id, account_id, used_at) VALUES (?1, ?2, ?3, ?4)").bind(await sha256(key), computerId, accountId, now()),
+    db.prepare(
+      `DELETE FROM studio_keys WHERE computer_id = ?1 AND account_id = ?2 AND token_hash NOT IN
+       (SELECT token_hash FROM studio_keys WHERE computer_id = ?1 AND account_id = ?2 ORDER BY used_at DESC, rowid DESC LIMIT ${STUDIO_KEYS})`,
+    ).bind(computerId, accountId),
+  ]);
+  return key;
+}
+
+/** Someone signing in to a studio from another computer of the same
+ *  organization. The answer is a proof for that studio computer, that person
+ *  and that one connection (the studio's Core made `nonce`), signed with what
+ *  only this site and the studio computer know: the hash of its token. Core
+ *  works out the same and never has to ask us. */
+async function studio(db, body) {
+  const ended = () => reply(200, { signed_in: false });
+  const computer = await computerOf(db, body.token);
+  if (!computer || typeof body.key !== "string" || body.key.length !== 43) return ended();
+  if (typeof body.nonce !== "string" || !/^[A-Za-z0-9_+/=-]{16,100}$/.test(body.nonce)) return reply(400, { error: "Bad request." });
+  const hash = await sha256(body.key);
+  const key = await db.prepare("SELECT * FROM studio_keys WHERE token_hash = ?1 AND computer_id = ?2").bind(hash, computer.id).first();
+  if (!key) return ended();
+  const t = now();
+  const person = key.used_at < t - STUDIO_IDLE ? null : await personOf(db, computer.org_id, key.account_id);
+  if (!person?.active) {
+    await db.prepare("DELETE FROM studio_keys WHERE token_hash = ?1").bind(hash).run();
+    return ended();
+  }
+  const target = await db.prepare("SELECT * FROM computers WHERE id = ?1 AND org_id = ?2").bind(text(body.studio, 60), computer.org_id).first();
+  if (!target) throw new Refused(404, "That studio isn't in the same organization as this computer.");
+  await db.batch([
+    db.prepare("UPDATE studio_keys SET used_at = ?2 WHERE token_hash = ?1").bind(hash, t),
+    // The studio's Manager gives them an account there if they have none.
+    db.prepare("INSERT OR IGNORE INTO computer_people (computer_id, account_id) VALUES (?1, ?2)").bind(target.id, person.id),
+    db.prepare("INSERT OR IGNORE INTO studio_people (computer_id, account_id) VALUES (?1, ?2)").bind(target.id, person.id),
+  ]);
+  const proof = await hmac(target.token_hash, `mcr-studio-sign-in|1|${target.id}|${person.id}|${body.nonce}`);
+  return reply(200, { signed_in: true, account: person.id, proof });
+}
+
+async function hmac(key, message) {
+  const enc = new TextEncoder();
+  const k = await crypto.subtle.importKey("raw", enc.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return base64url(new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(message))));
 }
 
 /** A person as Manager sees them. Not a member (any more): not active, and
@@ -269,11 +344,18 @@ async function check(db, body) {
   if (!computer) return reply(200, { removed: true });
   const org = await db.prepare("SELECT * FROM orgs WHERE id = ?1").bind(computer.org_id).first();
   if (!org) return reply(200, { removed: true });
-  const people = await db.prepare("SELECT account_id FROM computer_people WHERE computer_id = ?1").bind(computer.id).all();
+  const people = await db
+    .prepare(
+      `SELECT p.account_id, s.account_id IS NOT NULL AS studio FROM computer_people p
+       LEFT JOIN studio_people s ON s.computer_id = p.computer_id AND s.account_id = p.account_id WHERE p.computer_id = ?1`,
+    )
+    .bind(computer.id)
+    .all();
   const list = [];
-  for (const p of people.results ?? []) list.push(await personOf(db, org.id, p.account_id));
+  // `studio`: they signed in to this studio from another computer.
+  for (const p of people.results ?? []) list.push({ ...(await personOf(db, org.id, p.account_id)), ...(p.studio ? { studio: true } : {}) });
   await db.prepare("UPDATE computers SET seen_at = ?2 WHERE id = ?1").bind(computer.id, now()).run();
-  return reply(200, { removed: false, org: { id: org.id, number: org.number, name: org.name }, people: list });
+  return reply(200, { removed: false, org: { id: org.id, number: org.number, name: org.name }, computer: { id: computer.id }, people: list });
 }
 
 /** What can be done from inside Manager. Making and deleting organizations
@@ -323,12 +405,13 @@ async function manage(db, body, env, url) {
   return reply(200, { managing: true, org });
 }
 
-/** Ends managing from every computer (a new password, or a deleted account). */
+/** Ends managing, and signing in to studios, from every computer (a new password, or a deleted account). */
 export async function stopManaging(db, accountId) {
   await ensure(db);
   return [
     db.prepare("DELETE FROM computer_managers WHERE account_id = ?1").bind(accountId),
     db.prepare("DELETE FROM manage_requests WHERE account_id = ?1").bind(accountId),
+    db.prepare("DELETE FROM studio_keys WHERE account_id = ?1").bind(accountId),
   ];
 }
 
@@ -343,6 +426,8 @@ function dropComputer(db, id) {
   return [
     db.prepare("DELETE FROM computer_people WHERE computer_id = ?1").bind(id),
     db.prepare("DELETE FROM computer_managers WHERE computer_id = ?1").bind(id),
+    db.prepare("DELETE FROM studio_keys WHERE computer_id = ?1").bind(id),
+    db.prepare("DELETE FROM studio_people WHERE computer_id = ?1").bind(id),
     db.prepare("DELETE FROM computer_requests WHERE computer_id = ?1").bind(id),
     db.prepare("DELETE FROM computers WHERE id = ?1").bind(id),
   ];
@@ -543,13 +628,14 @@ async function removeMember(db, me, body) {
   await db.batch([
     db.prepare("DELETE FROM computer_requests WHERE org_id = ?1 AND account_id = ?2").bind(org.id, person.id),
     db.prepare("DELETE FROM computer_managers WHERE account_id = ?2 AND computer_id IN (SELECT id FROM computers WHERE org_id = ?1)").bind(org.id, person.id),
+    db.prepare("DELETE FROM studio_keys WHERE account_id = ?2 AND computer_id IN (SELECT id FROM computers WHERE org_id = ?1)").bind(org.id, person.id),
   ]);
   return orgsReply(db, me);
 }
 
 function dropOrg(db, id) {
   return [
-    ...["computer_people", "computer_managers"].map((t) =>
+    ...["computer_people", "computer_managers", "studio_keys", "studio_people"].map((t) =>
       db.prepare(`DELETE FROM ${t} WHERE computer_id IN (SELECT id FROM computers WHERE org_id = ?1)`).bind(id)),
     ...["computers", "computer_requests", "invites", "invite_log", "members"].map((t) => db.prepare(`DELETE FROM ${t} WHERE org_id = ?1`).bind(id)),
     db.prepare("DELETE FROM orgs WHERE id = ?1").bind(id),
@@ -730,6 +816,7 @@ export async function forgetOrgs(db, account) {
     ...(await stopManaging(db, account.id)),
     db.prepare("DELETE FROM members WHERE account_id = ?1").bind(account.id),
     db.prepare("DELETE FROM computer_people WHERE account_id = ?1").bind(account.id),
+    db.prepare("DELETE FROM studio_people WHERE account_id = ?1").bind(account.id),
     db.prepare("DELETE FROM computer_requests WHERE account_id = ?1").bind(account.id),
     db.prepare("DELETE FROM invites WHERE email = ?1 OR invited_by = ?2").bind(account.email, account.id),
   ];

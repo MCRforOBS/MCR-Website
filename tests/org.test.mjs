@@ -261,3 +261,50 @@ test("closed sign-up takes the invite code or an invitation", async () => {
     env.SIGNUP = "open"; delete env.SIGNUP_CODE;
   }
 });
+
+test("signing in to a studio from another computer of the organization", async () => {
+  const boss = await owner("studio@x.test");
+  const org = (await boss("org-create", { name: "Arena" })).orgs[0];
+  const join = async (who, name, extra = {}) => {
+    const s = await manager("start", { name });
+    await who("computer-answer", { code: code(s), approve: true, org: org.id });
+    return manager("poll", { device_code: s.device_code, ...extra });
+  };
+  const studio = await join(boss, "Studio");
+  assert.equal(studio.studio_key, null, "only when asked for");
+  const crew = await member(boss, org.id, "remote@x.test", ["director"]);
+  const s = await manager("start", { name: "Laptop" });
+  await crew("computer-answer", { code: code(s), approve: true, org: org.id });
+  await boss("org-allow", { org: org.id, code: (await boss("orgs")).orgs[0].waiting[0].code, allow: true });
+  const laptop = await manager("poll", { device_code: s.device_code, studio: true });
+  assert.equal(laptop.studio_key.length, 43);
+
+  const nonce = "abcdefghijklmnop1234";
+  const ask = (more = {}) => manager("studio", { token: laptop.token, key: laptop.studio_key, studio: studio.computer.id, nonce, ...more });
+  assert.deepEqual((await manager("check", { token: studio.token })).people.map((p) => p.studio), [undefined], "nobody new yet");
+  const yes = await ask();
+  assert.deepEqual([yes.signed_in, yes.account], [true, laptop.person.id]);
+  // The studio computer works the proof out from its own token.
+  const { createHash, createHmac } = await import("node:crypto");
+  const mine = createHash("sha256").update(studio.token).digest("base64url");
+  assert.equal(yes.proof, createHmac("sha256", mine).update(`mcr-studio-sign-in|1|${studio.computer.id}|${yes.account}|${nonce}`).digest("base64url"));
+  assert.notEqual((await ask({ nonce: "another-nonce-12345" })).proof, yes.proof);
+  // Its Manager hears who to add, with their roles.
+  const added = (await manager("check", { token: studio.token })).people.find((p) => p.id === yes.account);
+  assert.deepEqual([added.studio, added.active, added.roles], [true, true, ["director"]]);
+
+  // Another organization's studio, another computer's key, nonsense.
+  const rival = await owner("rival@x.test");
+  const other = (await rival("org-create", { name: "Rival" })).orgs[0];
+  const r = await manager("start", { name: "Rival studio" });
+  await rival("computer-answer", { code: code(r), approve: true, org: other.id });
+  const theirs = await manager("poll", { device_code: r.device_code });
+  assert.equal((await ask({ studio: theirs.computer.id })).http, 404);
+  assert.equal((await ask({ token: theirs.token })).signed_in, false);
+  assert.equal((await ask({ key: studio.token })).signed_in, false);
+  assert.equal((await ask({ nonce: "short" })).http, 400);
+
+  // Taken out of the organization: no more proofs, and the key is gone.
+  await boss("org-remove", { org: org.id, id: laptop.person.id });
+  assert.equal((await ask()).signed_in, false);
+});
