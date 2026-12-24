@@ -48,3 +48,5 @@
 .account #invites .beta-form { margin-top: 40px; }
 @media (max-width: 720px) { .account .roles { grid-template-columns: 1fr 1fr; } .account .org { padding: 16px 12px; } }
 .account .check input { flex: none; }
+.account .next { margin: 0 0 18px; padding-left: 22px; }
+.account .next li { margin: 8px 0; }
